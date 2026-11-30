@@ -1,0 +1,206 @@
+// This page scrolls, so the sidebar and buttons stay in view while it does.
+.root {
+  flex: 1;
+  width: 100%;
+
+  > div > aside {
+    --panel-min-height: 0px;
+    position: sticky;
+    top: 64px;
+    align-self: flex-start;
+
+    @media (max-width: 1023px) {
+      position: fixed;
+      top: auto;
+      max-height: 60svh;
+    }
+  }
+}
+
+.actions {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+}
+
+// While the sidebar sits beside the page, the buttons keep to the page's side of it.
+.root > div:has(> aside) .actions {
+  @media (min-width: 1024px) {
+    right: 272px;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 16px 96px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.images {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+// Shaped like the printed magazine (A4), with the thickness of its pages.
+.image {
+  position: relative;
+  aspect-ratio: 210 / 297;
+  margin: 0;
+  box-shadow:
+    1px 1px 0 #ebe8e1,
+    2px 2px 0 #d9d5cc,
+    0 24px 40px -16px rgb(0 0 0 / 0.25);
+
+  img {
+    object-fit: cover;
+  }
+}
+
+// One image is capped by the screen's height, so the whole of it can be seen.
+.one .image {
+  width: min(
+    100%,
+    calc(min(80vw, 480px, (100svh - 160px) * 210 / 297) * var(--image-scale))
+  );
+}
+
+.two .image {
+  flex: 0 1 calc(400px * var(--image-scale));
+}
+
+// Prints of differing heights standing on one line.
+.row {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  max-width: calc(1200px * var(--image-scale));
+
+  .image {
+    flex: 0 1 calc(30% - 8px);
+
+    @media (min-width: 768px) {
+      flex: 1 1 0;
+      min-width: 90px;
+    }
+  }
+
+  .image:nth-child(3n + 2) {
+    aspect-ratio: 1;
+  }
+
+  .image:nth-child(3n) {
+    aspect-ratio: 3 / 4;
+  }
+}
+
+.caption {
+  margin: 8px 0 0;
+  text-transform: uppercase;
+}
+
+.text {
+  max-width: 920px;
+  margin: 0;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.long {
+  font-size: calc(clamp(18px, 2vw, 28px) * var(--text-scale));
+}
+
+.short {
+  font-size: calc(clamp(32px, 5vw, 72px) * var(--text-scale));
+  line-height: 1.05;
+  white-space: pre-line;
+}
+
+.serif {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.pressed {
+  font-family: var(--font-family-title);
+}
+
+.crit {
+  font-family: var(--font-family-crit);
+  font-weight: var(--font-weight-semibold);
+}
+
+.center {
+  text-align: center;
+}
+
+.left {
+  width: 100%;
+  text-align: left;
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.link {
+  margin-top: 16px;
+  padding-block: 8px;
+  text-decoration: none;
+  text-transform: uppercase;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+// The images arrive from both ends of the row, then the words beneath them.
+@media (prefers-reduced-motion: no-preference) {
+  .content[data-entrance="steps"] {
+    --step: 150ms;
+    // When the last image has appeared.
+    --images-done: calc(300ms + var(--count) * var(--step));
+
+    .image,
+    > p,
+    > a {
+      animation: appear 1ms step-end backwards;
+    }
+
+    .image {
+      animation-delay: calc(300ms + var(--order) * var(--step));
+    }
+
+    > p:nth-of-type(1) {
+      animation-delay: var(--images-done);
+    }
+
+    > p:nth-of-type(2) {
+      animation-delay: calc(var(--images-done) + 250ms);
+    }
+
+    > a {
+      animation-delay: calc(var(--images-done) + 500ms);
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
