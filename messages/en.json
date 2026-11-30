@@ -23,6 +23,23 @@
     "about": "A magazine by September,\nmade in Istanbul.",
     "newsletter": "Join the free newsletter."
   },
+  "LandingMap": {
+    "shopRing": "Get your print edition",
+    "headline": [
+      "Between East and West;",
+      "between past and future,",
+      "local and global,",
+      "light and shadow."
+    ],
+    "cities": {
+      "istanbul": "Istanbul",
+      "paris": "Paris",
+      "milan": "Milan",
+      "london": "London",
+      "berlin": "Berlin",
+      "newYork": "New York"
+    }
+  },
   "SiteFooter": {
     "byline": "A magazine by <link>September</link>",
     "inquiries": "For Inquiries:",

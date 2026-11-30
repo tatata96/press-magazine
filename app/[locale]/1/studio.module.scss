@@ -1,0 +1,138 @@
+.studio {
+  position: relative;
+  display: flex;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+// A column beside the map; on narrower screens a panel over its lower part.
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 260px;
+  height: calc(100svh - 64px);
+  min-height: 620px;
+  overflow-y: auto;
+  padding: 16px;
+  border-left: 1px solid var(--foreground);
+  background: var(--background);
+
+  @media (max-width: 1023px) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-height: 60%;
+    border-top: 1px solid var(--foreground);
+    border-left: 0;
+  }
+
+  fieldset {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 8px;
+    padding: 0;
+    text-transform: uppercase;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    cursor: pointer;
+  }
+
+  input {
+    margin: 0;
+    accent-color: var(--foreground);
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 {
+    margin: 0;
+    font: inherit;
+    text-transform: uppercase;
+  }
+}
+
+.sidebar .slider {
+  width: 100%;
+
+  input {
+    flex: 1;
+  }
+
+  output {
+    min-width: 4ch;
+    text-align: right;
+  }
+}
+
+.button {
+  padding: 6px 12px;
+  border: 1px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.sidebar fieldset .button {
+  margin-top: 8px;
+}
+
+// Stacked on phones, where a row would cover the text in the other corner.
+.actions {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+  }
+}
+
+// Each font name is shown in its own face.
+.serif {
+  font-family: var(--font-family-body);
+  font-size: 18px;
+}
+
+.pressed {
+  font-family: var(--font-family-title);
+  font-size: 20px;
+}
+
+.crit {
+  font-family: var(--font-family-crit);
+  font-size: 16px;
+}
