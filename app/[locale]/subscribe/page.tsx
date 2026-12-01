@@ -8,11 +8,7 @@ import SubscribePlans, {type Plan} from "./SubscribePlans";
 
 // Message keys under SubscribePage.plans hold the editorial copy. Prices, variants and
 // availability and imagery always come from Shopify (see lib/shopify/products.ts).
-function toStrings(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === "string")
-    : [];
-}
+const SPEC_IDS = ["pages", "languages"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("SubscribePage");
@@ -35,22 +31,28 @@ export default async function SubscribePage() {
       id,
       image: product?.imageUrl ?? null,
       name: t(`plans.${id}.name`),
-      tagline: t(`plans.${id}.tagline`),
+      title: t(`plans.${id}.title`),
+      titleAccent: t(`plans.${id}.titleAccent`),
       price: product ? formatMoney(product.price, locale) : null,
       variantId: product?.availableForSale ? product.variantId : null,
-      benefits: toStrings(t.raw(`plans.${id}.benefits`)),
+      note: t(`plans.${id}.note`),
     };
   });
 
   return (
     <SubscribePlans
       plans={plans}
+      specs={SPEC_IDS.map((id) => ({
+        id,
+        label: t(`specs.${id}.label`),
+        value: t(`specs.${id}.value`),
+      }))}
       copy={{
-        heading: t("heading"),
-        lead: t("lead"),
+        sectionLabel: t("sectionLabel"),
+        coverAlt: t("coverAlt"),
+        coverPlaceholder: t("coverPlaceholder"),
         priceNote: t("priceNote"),
         planChoice: t("planChoice"),
-        includesLabel: t("includesLabel"),
         cta: t("cta"),
         adding: t("adding"),
         priceUnavailable: t("priceUnavailable"),
