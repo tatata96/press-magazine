@@ -116,11 +116,7 @@
     }
   },
   "SubscribePage": {
-    "heading": "Mağaza",
-    "lead": "Press yılda iki kez yayımlanır.",
     "planChoice": "Aboneliğini seç",
-    "includesLabel": "İçerik",
-    "priceNote": "Tek seferlik ödeme",
     "cta": "Sepete ekle",
     "priceUnavailable": "Fiyat mevcut değil",
     "unavailable": "Şu anda mevcut değil",
@@ -128,24 +124,32 @@
     "addError": "Sepete eklenemedi. Lütfen tekrar dene.",
     "metaTitle": "Mağaza",
     "metaDescription": "Press'e basılı olarak abone ol. Her satın alma tek bir sayı içindir; ödeme tek seferliktir ve otomatik olarak yenilenmez.",
+    "sectionLabel": "Sayı",
+    "coverAlt": "Press N° 31 sayısının kapağı",
+    "coverPlaceholder": "Kapak — Sayı N° 31",
+    "priceNote": "Tek seferlik ödeme",
+    "specs": {
+      "pages": {
+        "label": "Sayfa",
+        "value": "120"
+      },
+      "languages": {
+        "label": "Diller",
+        "value": "Türkçe / English"
+      }
+    },
     "plans": {
       "digital": {
         "name": "Dijital – 1 Sayı",
-        "tagline": "Press'i her ekranda oku.",
-        "benefits": [
-          "Bir dijital PDF PRESS sayısı",
-          "E-posta bülteni",
-          "Tek seferlik ödeme, otomatik yenileme yok"
-        ]
+        "title": "Dijital Edisyon,",
+        "titleAccent": "tek sayı.",
+        "note": "Dijital PDF sayı ve e-posta bülteni dahildir. Otomatik yenileme yoktur."
       },
       "print": {
         "name": "Basılı Edisyon – 1 Sayı",
-        "tagline": "Sayı elinde.",
-        "benefits": [
-          "Bir basılı PRESS sayısı",
-          "E-posta bülteni",
-          "Tek seferlik ödeme, otomatik yenileme yok"
-        ]
+        "title": "Basılı Edisyon,",
+        "titleAccent": "tek sayı.",
+        "note": "Basılı sayı ve e-posta bülteni dahildir. Otomatik yenileme yoktur.\nKargo ücreti dahil değildir."
       }
     }
   },

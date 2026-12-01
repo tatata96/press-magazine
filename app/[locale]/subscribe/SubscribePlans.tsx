@@ -3,6 +3,8 @@
 import Image from "next/image";
 import {useState, useTransition} from "react";
 import Button from "@/app/components/button/Button";
+import CoverSheen from "@/app/components/cover/CoverSheen";
+import coverStyles from "@/app/components/cover/cover.module.scss";
 import {useRouter} from "../../../i18n/navigation";
 import {addToCart} from "../cart/actions";
 import styles from "./subscribe.module.scss";
@@ -11,21 +13,23 @@ export type Plan = {
   id: string;
   image: string | null;
   name: string;
-  tagline: string;
+  title: string;
+  titleAccent: string;
   price: string | null;
   /** Shopify variant to add to the cart; null when unavailable or not loaded. */
   variantId: string | null;
-  benefits: string[];
+  note: string;
 };
 
 type SubscribePlansProps = {
   plans: Plan[];
+  specs: {id: string; label: string; value: string}[];
   copy: {
-    heading: string;
-    lead: string;
+    sectionLabel: string;
+    coverAlt: string;
+    coverPlaceholder: string;
     priceNote: string;
     planChoice: string;
-    includesLabel: string;
     cta: string;
     adding: string;
     priceUnavailable: string;
@@ -34,38 +38,9 @@ type SubscribePlansProps = {
   };
 };
 
-// Thumbnail, name, tagline and price: the content of a plan card.
-function PlanCardContent({plan, copy}: {plan: Plan; copy: SubscribePlansProps["copy"]}) {
-  return (
-    <>
-      {plan.image ? (
-        <Image
-          src={plan.image}
-          alt=""
-          width={96}
-          height={120}
-          className={styles.thumb}
-        />
-      ) : (
-        <span className={styles.thumb} aria-hidden="true" />
-      )}
-      <span className={styles.choiceText}>
-        <span className={styles.choiceName}>{plan.name}</span>
-        <span className={styles.choiceTagline}>{plan.tagline}</span>
-        <span className={styles.choicePrice}>
-          {plan.price ?? copy.priceUnavailable}{" "}
-          {plan.price ? (
-            <span className="type-mono">{copy.priceNote}</span>
-          ) : null}
-        </span>
-      </span>
-    </>
-  );
-}
-
-// Client component only for the plan choice: the selected plan drives the large
-// image and the benefits list. Everything else is static copy from the server.
-export default function SubscribePlans({plans, copy}: SubscribePlansProps) {
+// Client component for the add-to-cart button and, when several plans are offered,
+// the plan choice. Everything else is static copy from the server.
+export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps) {
   const [selectedId, setSelectedId] = useState(plans[0].id);
   const selected = plans.find((plan) => plan.id === selectedId) ?? plans[0];
   const router = useRouter();
@@ -93,80 +68,70 @@ export default function SubscribePlans({plans, copy}: SubscribePlansProps) {
 
   return (
     <main className={styles.main}>
-      <div className={styles.stage} aria-hidden="true">
-        {/* All images stay mounted and cross-fade, so switching never waits on a load. */}
-        {plans.map((plan) =>
-          plan.image ? (
-            <Image
-              key={plan.id}
-              src={plan.image}
-              alt=""
-              fill
-              priority={plan.id === plans[0].id}
-              sizes="(min-width: 900px) 60vw, 100vw"
-              className={`${styles.stageImage} ${plan.id === selected.id ? styles.stageImageActive : ""}`}
-            />
-          ) : null,
-        )}
-        <div className={styles.stageCaption}>
-          <p className={styles.stageName}>{selected.name}</p>
-          <p className={styles.stageTagline}>{selected.tagline}</p>
-          <p className={styles.stagePrice}>
-            {selected.price ?? copy.priceUnavailable}{" "}
-            {selected.price ? <span>{copy.priceNote}</span> : null}
-          </p>
+      <div className={styles.showcase}>
+        <div className={styles.coverStage}>
+          <CoverSheen share={0.6} followSeconds={0.8}>
+            <figure className={`${coverStyles.cover} ${styles.cover}`}>
+              {selected.image ? (
+                <Image
+                  key={selected.id}
+                  src={selected.image}
+                  alt={copy.coverAlt}
+                  width={960}
+                  height={1358}
+                  sizes="(min-width: 900px) 480px, 80vw"
+                  priority
+                />
+              ) : (
+                <figcaption className={`type-mono ${styles.coverPlaceholder}`}>
+                  {copy.coverPlaceholder}
+                </figcaption>
+              )}
+            </figure>
+          </CoverSheen>
         </div>
       </div>
 
-      <section className={styles.panel} aria-labelledby="subscribe-heading">
-        <div className={styles.intro}>
+      <section className={styles.details} aria-labelledby="subscribe-heading">
+        <div className={styles.titleRow}>
           <h1 id="subscribe-heading" className={styles.heading}>
-            {copy.heading}
+            {selected.title} <em>{selected.titleAccent}</em>
           </h1>
-          <p className={styles.lead}>{copy.lead}</p>
+          <p className={`type-mono ${styles.sectionLabel}`}>
+            <span aria-hidden="true">(01)&ensp;</span>
+            {copy.sectionLabel}
+          </p>
         </div>
 
-        {/* A single plan is shown as a plain card: there is nothing to choose between. */}
+        {/* With a single plan there is nothing to choose between. */}
         {plans.length > 1 ? (
           <fieldset className={styles.choices}>
             <legend className={styles.visuallyHidden}>{copy.planChoice}</legend>
             {plans.map((plan) => (
-              <label key={plan.id} className={styles.choice}>
+              <label key={plan.id} className={`type-mono ${styles.choice}`}>
                 <input
                   type="radio"
                   name="plan"
                   value={plan.id}
                   checked={plan.id === selected.id}
                   onChange={() => setSelectedId(plan.id)}
-                  className={styles.radio}
                 />
-                <PlanCardContent plan={plan} copy={copy} />
+                {plan.name}
               </label>
             ))}
           </fieldset>
-        ) : (
-          <div className={`${styles.choice} ${styles.choiceStatic}`}>
-            <PlanCardContent plan={selected} copy={copy} />
-          </div>
-        )}
+        ) : null}
 
-        <div className={styles.summary}>
-          <p className={`type-mono ${styles.legend}`}>{copy.includesLabel}</p>
-          {/* Every plan's list shares one grid cell, so the cell is as tall as the
-              longest list and switching plans never moves the purchase section. */}
-          <div className={styles.benefitsStack}>
-            {plans.map((plan) => (
-              <ul
-                key={plan.id}
-                className={`${styles.benefits} ${plan.id === selected.id ? "" : styles.benefitsHidden}`}
-              >
-                {plan.benefits.map((benefit) => (
-                  <li key={benefit}>{benefit}</li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
+        <p className={styles.priceRow}>
+          <span className={styles.price}>
+            {selected.price ?? copy.priceUnavailable}
+          </span>
+          {selected.price ? (
+            <span className={`type-mono ${styles.priceNote}`}>
+              {copy.priceNote}
+            </span>
+          ) : null}
+        </p>
 
         <div className={styles.purchase}>
           <Button
@@ -183,7 +148,17 @@ export default function SubscribePlans({plans, copy}: SubscribePlansProps) {
               {copy.addError}
             </p>
           ) : null}
+          <p className={`type-mono ${styles.note}`}>{selected.note}</p>
         </div>
+
+        <dl className={`type-mono ${styles.specs}`}>
+          {specs.map((spec) => (
+            <div key={spec.id} className={styles.spec}>
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </main>
   );

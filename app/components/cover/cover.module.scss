@@ -1,6 +1,60 @@
+@use "highlight";
+
 // Wrapper that CoverSheen drives: it is translated for the drift and carries the
 // highlight position (--sheen-x/y, %) and the shadow offset (--shadow-y, px).
 .sheen {
   display: block;
   will-change: transform;
+}
+
+// Magazine proportions (A4, 210 x 297). The frame is capped by viewport height
+// so the whole cover stays on screen.
+.cover {
+  --cover-ratio: calc(210 / 297);
+  width: min(
+    var(--cover-max-inline, 80vw),
+    480px,
+    calc((100svh - 160px) * var(--cover-ratio))
+  );
+  aspect-ratio: 210 / 297;
+  margin: 0;
+  box-shadow:
+    // Stacked page edges on the right and bottom give the cover thickness.
+    1px 1px 0 #ebe8e1,
+    2px 2px 0 #d9d5cc,
+    calc(var(--shadow-x, 0) * 1px) calc(24px + var(--shadow-y, 0) * 1px) 40px -16px
+      rgb(0 0 0 / 0.25);
+
+  // Highlight is only shown once CoverSheen is following the cursor.
+  position: relative;
+
+  // Spine: a soft crease just inside the left edge.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4%;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.18),
+      rgb(255 255 255 / 0.12) 40%,
+      transparent
+    );
+  }
+
+  &::after {
+    @include highlight.highlight;
+  }
+
+  .sheen[data-sheen="on"] &::after {
+    opacity: 1;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
