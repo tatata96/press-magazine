@@ -7,15 +7,15 @@ import {RadioGroup, RangeField} from "@/app/components/studio/StudioFields";
 import StudioShell from "@/app/components/studio/StudioShell";
 import studio from "@/app/components/studio/studio.module.scss";
 import {Link} from "@/i18n/navigation";
-import {PHOTOS, WORD_FONTS} from "../2/options";
-import type {WordFont} from "../2/options";
 import {
   ALIGNMENTS,
   DEFAULT_PHOTOS,
   ENTRANCES,
+  PHOTOS,
   TEXT_LENGTHS,
+  WORD_FONTS,
 } from "./options";
-import type {Alignment, Entrance, TextLength} from "./options";
+import type {Alignment, Entrance, TextLength, WordFont} from "./options";
 import {getEntranceOrder, togglePhoto} from "./photo-selection";
 import styles from "./text-image.module.scss";
 

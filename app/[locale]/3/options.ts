@@ -1,5 +1,18 @@
 // The choices of the text and image generator.
 
+export const WORD_FONTS = [
+  {id: "pressed", name: "Pressed"},
+  {id: "serif", name: "Crimson"},
+  {id: "crit", name: "Crit"},
+] as const;
+
+export type WordFont = (typeof WORD_FONTS)[number]["id"];
+
+export const PHOTOS = Array.from(
+  {length: 13},
+  (_, index) => `/images/newsletter/newsletter-${index + 1}.jpg`,
+);
+
 // The images the page opens with, from left to right.
 export const DEFAULT_PHOTOS = [1, 3, 11, 5, 10, 9].map(
   (number) => `/images/newsletter/newsletter-${number}.jpg`,
