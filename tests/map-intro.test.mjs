@@ -7,8 +7,8 @@ import {
   getThreadSag,
   HOME_ARRIVAL,
   THREAD_SETTLE_TIME,
-} from "../app/[locale]/1/intro-timeline.ts";
-import {LINES, NODES} from "../app/[locale]/1/map-nodes.ts";
+} from "../app/[locale]/4/intro-timeline.ts";
+import {LINES, NODES} from "../app/[locale]/4/map-nodes.ts";
 
 const LAYOUTS = ["wide", "tall"];
 const isShown = (node, layout) => node[layout] !== undefined;

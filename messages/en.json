@@ -15,9 +15,6 @@
     "languageLabel": "Language",
     "account": "Account"
   },
-  "Cover": {
-    "alt": "A figure behind a frosted glass door beside a tall wooden clock"
-  },
   "HomeStage": {
     "issue": "Issue 01",
     "about": "A magazine by September,\nmade in Istanbul.",
@@ -39,6 +36,11 @@
       "berlin": "Berlin",
       "newYork": "New York"
     }
+  },
+  "HomePage": {
+    "releaseNote": "Issue 1 is out December 2026",
+    "pausePhotos": "Pause the moving photos",
+    "playPhotos": "Play the moving photos"
   },
   "SiteFooter": {
     "byline": "A magazine by <link>September</link>",

@@ -1,20 +1,6 @@
 import assert from "node:assert/strict";
 import {describe, it} from "node:test";
-import {getEntranceOrder, togglePhoto} from "../app/[locale]/3/photo-selection.ts";
-
-describe("picking photos", () => {
-  it("adds a new photo after those already picked", () => {
-    assert.deepEqual(togglePhoto(["a"], "b"), ["a", "b"]);
-  });
-
-  it("removes a picked photo and keeps the order of the rest", () => {
-    assert.deepEqual(togglePhoto(["a", "b", "c"], "b"), ["a", "c"]);
-  });
-
-  it("never removes the last photo, so there is always an image", () => {
-    assert.deepEqual(togglePhoto(["a"], "a"), ["a"]);
-  });
-});
+import {getEntranceOrder} from "../app/[locale]/entrance-order.ts";
 
 describe("the order images appear in", () => {
   const orderOf = (count) =>
