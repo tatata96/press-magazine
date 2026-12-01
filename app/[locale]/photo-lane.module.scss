@@ -160,9 +160,12 @@
     display: flex;
   }
 
+  // Sized with width, not flex-basis: Safari leaves flex-basis out when it measures the
+  // group, which then comes out narrower than its photos and the two sets overlap.
   .slot,
   .note {
-    flex: 0 0 var(--photo-width);
+    flex: none;
+    width: var(--photo-width);
   }
 
   // Wide screens fit one set of photos across.
