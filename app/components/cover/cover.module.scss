@@ -1,5 +1,7 @@
+@use "highlight";
+
 // Wrapper that CoverSheen drives: it is translated for the drift and carries the
-// highlight position (--sheen-x/y, %) and the shadow offsets (--shadow-x/y, px).
+// highlight position (--sheen-x/y, %) and the shadow offset (--shadow-y, px).
 .sheen {
   display: block;
   will-change: transform;
@@ -42,18 +44,7 @@
   }
 
   &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    mix-blend-mode: soft-light;
-    background: radial-gradient(
-      circle at calc(var(--sheen-x, 50) * 1%) calc(var(--sheen-y, 50) * 1%),
-      rgba(255, 255, 255, 0.481),
-      transparent 60%
-    );
-    transition: opacity 0.6s ease;
+    @include highlight.highlight;
   }
 
   .sheen[data-sheen="on"] &::after {

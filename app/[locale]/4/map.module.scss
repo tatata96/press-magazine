@@ -1,0 +1,549 @@
+// Off-white paper for the whole screen, header and footer included. Next keeps visited
+// pages in the document with an inline display: none, so a hidden copy must not count.
+:global(body):has(> .page:not([style*="display: none"])) {
+  --background: #f3f3f1;
+}
+
+.page {
+  --edge: 16px;
+  // The height of the site header.
+  --header-height: 52px;
+  flex: 1;
+  width: 100%;
+
+  @media (min-width: 768px) {
+    --edge: 32px;
+    --header-height: 64px;
+  }
+}
+
+// One screen below the header. Sizes inside are measured against this box.
+.map {
+  --pin: 7px;
+  // The look of the map's lines, shared with the envelope.
+  --line-color: #9a9a9a;
+  --line-width: 1px;
+  position: relative;
+  height: calc(100svh - var(--header-height));
+  // Very short screens scroll instead of piling the map up.
+  min-height: 620px;
+  overflow: hidden;
+  container-type: size;
+
+  @media (min-width: 768px) {
+    --pin: 9px;
+    // Centred when narrowed. Phones have no room to spare, so neither share applies there.
+    // Never narrowed below the width at which the arrangement starts to crowd.
+    width: max(var(--width-share) * 100%, min(1100px, 100%));
+    height: calc((100svh - var(--header-height)) * var(--height-share));
+    min-height: calc(620px * var(--height-share));
+    margin-inline: auto;
+  }
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--line-color);
+  stroke-width: var(--line-width);
+
+  // The lines stay hairlines although the drawing is stretched to the map.
+  path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.wideLines {
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+.tallLines {
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+// A point on the map; its pin and photo or text are placed around it.
+.node {
+  --x: var(--wide-x);
+  --y: var(--wide-y);
+  --width: var(--wide-width);
+  --arrival: var(--wide-arrival);
+  position: absolute;
+  top: calc((var(--y) + var(--offset-y)) * 1%);
+  left: calc((var(--x) + var(--offset-x)) * 1%);
+  z-index: 2;
+  width: 0;
+  height: 0;
+
+  // The photo being held comes to the front.
+  &:active {
+    z-index: 3;
+  }
+
+  @media (max-width: 767px) {
+    --x: var(--tall-x);
+    --y: var(--tall-y);
+    --width: var(--tall-width);
+    --arrival: var(--tall-arrival);
+  }
+}
+
+.wideOnly {
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+.pin {
+  position: absolute;
+  top: calc(var(--pin) / -2);
+  left: calc(var(--pin) / -2);
+  width: var(--pin);
+  height: var(--pin);
+}
+
+// A picture that is a link: an outlined square. A picture that is not: an outlined circle.
+// Their fill hides the line ends behind them.
+.linkPin,
+.picturePin {
+  border: 1.5px solid var(--foreground);
+  background: var(--background);
+}
+
+.picturePin {
+  border-radius: 50%;
+}
+
+// Text: a filled circle.
+.notePin {
+  border-radius: 50%;
+  background: var(--foreground);
+}
+
+// A place: a filled square.
+.cityPin {
+  background: var(--foreground);
+}
+
+// A solid square looks larger than a heart of the same width, so the other cities' squares
+// are narrower than the heart and cover slightly less than it does.
+.cityNode:not(.homeNode) {
+  --pin: 5px;
+
+  @media (min-width: 768px) {
+    --pin: 7.5px;
+  }
+}
+
+// Names of the other cities are a fifth smaller than the home city's.
+.cityNode:not(.homeNode) .cityName {
+  font-size: 11.2px;
+
+  @media (max-width: 767px) {
+    font-size: 9.6px;
+  }
+}
+
+// The home city: a heart drawn in seven columns of pixels.
+.homeNode {
+  --pin: 7px;
+
+  @media (min-width: 768px) {
+    --pin: 10.5px;
+  }
+}
+
+.heartPin {
+  height: calc(var(--pin) * 6 / 7);
+  top: calc(var(--pin) * -3 / 7);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: var(--foreground);
+  }
+}
+
+// Text beside a pin.
+.label {
+  position: absolute;
+  top: -0.6em;
+  left: calc(var(--pin) / 2 + 6px);
+  margin: 0;
+  padding-inline: 2px;
+  background: var(--background);
+  text-transform: uppercase;
+
+  @media (max-width: 767px) {
+    font-size: 12px;
+  }
+}
+
+.cityName {
+  white-space: nowrap;
+}
+
+// Text drawn as a tag. It is raised by its border and padding, so the first line stays
+// level with the pin.
+.note {
+  top: calc(-0.6em - 5px);
+  width: max-content;
+  padding: 4px 8px;
+  border: 1px solid var(--foreground);
+  // Keeps the line break that is part of the copy.
+  white-space: pre;
+  cursor: grab;
+  // A finger drag moves the tag instead of scrolling or zooming the page.
+  touch-action: none;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.frame {
+  position: absolute;
+  display: block;
+  // On short, wide screens the height limits the photo, so it stays clear of the text.
+  width: min(var(--width) * 1cqw, var(--width) * 1.55cqh);
+  color: var(--foreground);
+  text-decoration: none;
+  cursor: grab;
+  // A finger drag moves the photo instead of scrolling or zooming the page.
+  touch-action: none;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 4px;
+  }
+}
+
+// Each photo meets its pin corner to corner.
+.topLeft {
+  top: calc(var(--pin) / 2);
+  left: calc(var(--pin) / 2);
+}
+
+.topRight {
+  top: calc(var(--pin) / 2);
+  right: calc(var(--pin) / 2);
+}
+
+.bottomLeft {
+  bottom: calc(var(--pin) / 2);
+  left: calc(var(--pin) / 2);
+}
+
+.bottomRight {
+  right: calc(var(--pin) / 2);
+  bottom: calc(var(--pin) / 2);
+}
+
+.picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+
+  // The scale removes the white border that is part of the files.
+  img {
+    object-fit: cover;
+    transform: scale(1.09);
+    // Stops the browser's own image dragging from taking over.
+    pointer-events: none;
+  }
+}
+
+// A round picture leaves its corner empty, so it moves in to meet its pin.
+.roundFrame {
+  translate: -12% -9%;
+}
+
+.emblem {
+  display: block;
+  width: 100%;
+  height: auto;
+  // The letter is cut out of the logo, so a fill keeps lines from showing through it.
+  border-radius: 50%;
+  background: var(--background);
+  pointer-events: none;
+}
+
+// The envelope is white paper, so no line shows through it.
+.envelope {
+  display: block;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: #fff;
+    stroke: var(--line-color);
+    stroke-width: var(--line-width);
+  }
+
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+// Where a narrow map brings a photo against the button, the button stays on top.
+.node:has(.shopButton) {
+  z-index: 3;
+}
+
+// A plain button in the site's style, as wide as its words need.
+.frame.shopButton {
+  width: max-content;
+  // Breaks the English label over two even lines, clear of the photo beside it.
+  max-width: calc(15ch + 26px);
+  padding: 10px 12px;
+  border: 1px solid var(--foreground);
+  color: var(--background);
+  background: var(--foreground);
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--foreground);
+    background: var(--background);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  // Tighter, so it fits beside the home city on the narrowest phones.
+  @media (max-width: 767px) {
+    max-width: calc(13ch + 18px);
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+
+.landscape {
+  aspect-ratio: 4 / 3;
+}
+
+.portrait {
+  aspect-ratio: 4 / 5;
+}
+
+.even {
+  aspect-ratio: 1;
+}
+
+.pageName {
+  display: table;
+  // A name may be wider than a small picture; it stays on one line.
+  white-space: nowrap;
+  margin-top: 6px;
+  padding-inline: 2px;
+  background: var(--background);
+  text-transform: uppercase;
+
+  @media (max-width: 767px) {
+    font-size: 12px;
+  }
+}
+
+// A picture left of its pin sits near the right edge, so a wider name grows leftwards.
+.topRight .pageName {
+  float: right;
+}
+
+a.frame:is(:hover, :focus-visible) .pageName {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+// The sentence is broken into pieces, each placed on the map. The pieces cover the lines
+// behind them, and photos can be dragged over the pieces.
+// Each typeface has its own base size, so the phrases take about the same width in all of
+// them; the scale then enlarges or shrinks that. The --width values are the widest each
+// phrase gets in either language, in ems, so an enlarged one moves back instead of running
+// off the right edge.
+.headline {
+  --size: clamp(28px, min(4.8cqw, 8.4cqh), 96px);
+  --tall-size: min(7.8cqw, 38px);
+  margin: 0;
+  font-size: calc(var(--size) * var(--scale));
+  font-weight: var(--font-weight-regular);
+  line-height: 1;
+
+  @media (max-width: 767px) {
+    font-size: calc(var(--tall-size) * var(--scale));
+  }
+
+  span {
+    position: absolute;
+    z-index: 1;
+    padding: 0 0.15em 0.08em;
+    background: var(--background);
+    white-space: nowrap;
+  }
+
+  // Never so far left that it covers the name under the logo.
+  span:nth-child(1) {
+    top: 10%;
+    left: max(14%, 150px);
+  }
+
+  span:nth-child(2) {
+    top: 42%;
+    left: max(0px, min(48%, 100% - var(--width-2) * 1em));
+  }
+
+  span:nth-child(3) {
+    top: 74%;
+    left: max(0px, min(19%, 100% - var(--width-3) * 1em));
+  }
+
+  span:nth-child(4) {
+    top: 86%;
+    left: max(0px, min(61%, 100% - var(--width-4) * 1em));
+  }
+
+  @media (max-width: 767px) {
+    // The four phrases are spaced evenly down the screen, from side to side. Those on the
+    // right are anchored there, so both languages stay on screen.
+    span:nth-child(1) {
+      top: 8%;
+      right: 3%;
+      left: auto;
+    }
+
+    span:nth-child(2) {
+      top: 31%;
+      left: max(0px, min(4%, 100% - var(--width-2) * 1em));
+    }
+
+    span:nth-child(3) {
+      top: 55%;
+      right: 4%;
+      left: auto;
+    }
+
+    span:nth-child(4) {
+      top: 79%;
+      left: max(0px, min(8%, 100% - var(--width-4) * 1em));
+    }
+  }
+}
+
+.headline.serif {
+  --width-2: 8.5;
+  --width-3: 6.3;
+  --width-4: 7.7;
+  font-family: var(--font-family-body);
+  letter-spacing: -0.03em;
+
+  span:nth-child(even) {
+    font-style: italic;
+  }
+}
+
+// Pressed and Crit have no italic of their own.
+.headline.pressed {
+  --size: clamp(28px, min(4.5cqw, 7.8cqh), 90px);
+  --tall-size: min(7.3cqw, 36px);
+  --width-2: 9.8;
+  --width-3: 6.9;
+  --width-4: 9;
+  font-family: var(--font-family-title);
+
+  // The longest last phrase needs the right edge, below the photo there.
+  @media (min-width: 768px) {
+    // The larger third phrase sits higher, so it clears the photo to its lower right.
+    span:nth-child(3) {
+      top: 70.5%;
+    }
+
+    span:nth-child(4) {
+      top: 89%;
+      right: 3%;
+      left: auto;
+    }
+  }
+}
+
+.headline.crit {
+  --size: clamp(24px, min(4cqw, 7cqh), 80px);
+  --tall-size: min(6.5cqw, 32px);
+  --width-2: 11.7;
+  --width-3: 7.9;
+  --width-4: 10.3;
+  font-family: var(--font-family-crit);
+  letter-spacing: -0.02em;
+}
+
+// First load: the phrases appear one by one, the home city beats, and everything else lands
+// as the lines reach it (see intro-timeline.ts). Parts appear at once, without fading.
+@media (prefers-reduced-motion: no-preference) {
+  // The delay of each phrase is set where the heading is written.
+  .map:is([data-intro="pending"], [data-intro="playing"]) .headline span {
+    animation: appear 1ms step-end backwards;
+  }
+
+  // Not yet scrolled to. Unlike hidden ones, transparent links can still take focus.
+  .map[data-intro="waiting"] {
+    .lines,
+    .node > *,
+    .headline span {
+      opacity: 0;
+    }
+  }
+
+  .map[data-intro="pending"] {
+    .lines,
+    .node > * {
+      visibility: hidden;
+    }
+  }
+
+  .map[data-intro="playing"] {
+    .node > .pin {
+      animation: appear 1ms step-end calc((var(--arrival) - var(--lead)) * 1s)
+        backwards;
+    }
+
+    // What hangs on a pin follows it a moment later.
+    .node > .pin ~ * {
+      animation: appear 1ms step-end
+        calc((var(--arrival) - var(--lead)) * 1s + 100ms) backwards;
+    }
+
+    .homeNode > .heartPin {
+      animation:
+        appear 1ms step-end calc((var(--arrival) - var(--lead)) * 1s) backwards,
+        beat 300ms ease-in-out calc((var(--arrival) - var(--lead)) * 1s);
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes beat {
+  50% {
+    scale: 2.2;
+  }
+}

@@ -70,7 +70,7 @@ export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps
     <main className={styles.main}>
       <div className={styles.showcase}>
         <div className={styles.coverStage}>
-          <CoverSheen>
+          <CoverSheen share={0.6} followSeconds={0.8}>
             <figure className={`${coverStyles.cover} ${styles.cover}`}>
               {selected.image ? (
                 <Image

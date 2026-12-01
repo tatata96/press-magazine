@@ -1,5 +1,5 @@
-// Instagram links to September's profile.
-export const instagramHref = "https://www.instagram.com/september.company/";
+export const instagramHref =
+  "https://www.instagram.com/pressmagazine.tr?avpt=MW0wOTAyYTcybmd4ZA==";
 
 export const followLinks = [
   { label: "Instagram", href: instagramHref },

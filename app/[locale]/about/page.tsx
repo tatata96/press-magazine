@@ -3,6 +3,7 @@ import {getTranslations} from "next-intl/server";
 import type {ReactNode} from "react";
 import {getPageMetadata} from "@/lib/seo";
 import Logo from "@/app/components/logo/Logo";
+import AboutMap from "./AboutMap";
 import AboutStage from "./AboutStage";
 import {followLinks} from "@/lib/social-links";
 import Team from "@/app/components/team/Team";
@@ -94,6 +95,8 @@ export default async function AboutPage() {
           ))}
         </div>
       </section>
+
+      <AboutMap />
 
       <section className={styles.section} aria-labelledby="why-heading">
         <div className={styles.column}>

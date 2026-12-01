@@ -1,0 +1,99 @@
+// Fills the screen below the site header, with everything centred in that space.
+.page {
+  --header-height: 52px;
+
+  // The pause button sits in the corner of this section.
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  min-height: calc(100svh - var(--header-height));
+  padding: 24px 16px;
+
+  @media (min-width: 768px) {
+    --header-height: 64px;
+    padding-block: 48px;
+  }
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.text {
+  max-width: 920px;
+  // Sets the paragraph apart from the photos, about as far as the link is below it.
+  margin: 24px 0 0;
+  font-family: var(--font-family-crit);
+  font-weight: var(--font-weight-semibold);
+  font-size: clamp(14.4px, 1.6vw, 22.4px);
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: pretty;
+
+  @media (min-width: 768px) {
+    margin-top: 40px;
+  }
+}
+
+.link {
+  // The padding below only widens the target, so it is left out of the centring.
+  margin-block: 16px -8px;
+  padding-block: 8px;
+  text-decoration: none;
+  text-transform: uppercase;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+$logo-appears: 200ms;
+// The rest between one section and the next, so each reads on its own.
+$section-pause: 400ms;
+
+// The page arrives a section at a time: the header's logo, the photos from both ends of
+// the row, the paragraph, then the link.
+@media (prefers-reduced-motion: no-preference) {
+  // The logo belongs to the shared header, so this only applies while this page is shown.
+  // The router can keep a page it has left in the document, hidden.
+  :global(body):has(> .page:not([style*="display: none"]))
+    > :global(header)
+    a:has(> img) {
+    animation: appear 1ms step-end $logo-appears backwards;
+  }
+
+  .page {
+    --step: 150ms;
+    --images-start: #{$logo-appears + $section-pause};
+    // When the last photo has appeared.
+    --images-done: calc(var(--images-start) + var(--count) * var(--step));
+    --section-pause: #{$section-pause};
+    --text-appears: calc(var(--images-done) + var(--section-pause));
+    --link-appears: calc(var(--text-appears) + var(--section-pause));
+
+    > p {
+      animation: appear 1ms step-end var(--text-appears) backwards;
+    }
+
+    > a {
+      animation: appear 1ms step-end var(--link-appears) backwards;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}

@@ -15,13 +15,32 @@
     "languageLabel": "Dil",
     "account": "Hesap"
   },
-  "Cover": {
-    "alt": "Uzun bir ahşap saatin yanındaki buzlu camlı kapının ardında bir figür"
-  },
   "HomeStage": {
     "issue": "Sayı 01",
     "about": "İstanbul'da hazırlanan,\nSeptember'dan bir dergi.",
     "newsletter": "Ücretsiz bültene katılın."
+  },
+  "LandingMap": {
+    "shopButton": "Mağaza",
+    "headline": [
+      "Doğu ile Batı arasında;",
+      "geçmiş ile gelecek,",
+      "yerel ile küresel,",
+      "ışık ile gölge arasında."
+    ],
+    "cities": {
+      "istanbul": "İstanbul",
+      "paris": "Paris",
+      "milan": "Milano",
+      "london": "Londra",
+      "berlin": "Berlin",
+      "newYork": "New York"
+    }
+  },
+  "HomePage": {
+    "releaseNote": "1. Sayı — Aralık 2026’da",
+    "pausePhotos": "Hareketli fotoğrafları duraklat",
+    "playPhotos": "Hareketli fotoğrafları oynat"
   },
   "SiteFooter": {
     "byline": "<link>September</link>'dan bir dergi",

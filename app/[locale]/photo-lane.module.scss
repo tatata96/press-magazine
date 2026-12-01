@@ -1,0 +1,233 @@
+@use "../components/cover/highlight";
+
+// The entrance timings (--step, --images-start, --images-done and --link-appears) and the
+// photo count (--count) come from the page around the lane.
+.lane {
+  --spacing: 16px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+}
+
+// Without motion: one row, wrapped to three photos a line on phones.
+.photos {
+  width: 100%;
+  max-width: 1800px;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--spacing);
+}
+
+.copy {
+  display: none;
+}
+
+.slot {
+  flex: 0 1 calc(30% - var(--spacing) / 2);
+
+  @media (min-width: 768px) {
+    flex: 1 1 0;
+    min-width: 90px;
+  }
+}
+
+// Shaped like the printed magazine (A4), with the thickness of its pages.
+.image {
+  position: relative;
+  aspect-ratio: 210 / 297;
+  margin: 0;
+  box-shadow:
+    1px 1px 0 #ebe8e1,
+    2px 2px 0 #d9d5cc,
+    // CoverSheen shifts the shadow against the photo's drift.
+    0 calc(24px + var(--shadow-y, 0) * 1px) 40px -16px rgb(0 0 0 / 0.25);
+
+  img {
+    object-fit: cover;
+  }
+
+  &::after {
+    @include highlight.highlight;
+  }
+
+  :global([data-sheen="on"]) &::after {
+    opacity: 1;
+  }
+}
+
+// Prints of differing heights standing on one line.
+.slot:nth-of-type(3n + 2) .image {
+  aspect-ratio: 1;
+}
+
+.slot:nth-of-type(3n) .image {
+  aspect-ratio: 3 / 4;
+}
+
+// A line of type standing among the photos. On phones without motion it has a line to
+// itself.
+.note {
+  display: flex;
+  flex: 0 0 100%;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding-inline: 8px;
+  font-family: var(--font-family-crit);
+  font-weight: var(--font-weight-semibold);
+  font-size: clamp(19.2px, 2.08vw, 35.2px);
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+
+  @media (min-width: 768px) {
+    flex: 1 1 0;
+    min-width: 90px;
+  }
+}
+
+// In the bottom right corner of the opening screen. Only needed while the photos move.
+.pause {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  @media (min-width: 768px) {
+    right: 32px;
+    bottom: 32px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+}
+
+// The loop runs edge to edge in a single line. Each group is at least as wide as the screen
+// and moves left by its own width, so the second one ends where the first began.
+@media (prefers-reduced-motion: no-preference) {
+  .photos {
+    display: flex;
+    align-self: stretch;
+    width: auto;
+    max-width: none;
+    // Out to the screen's edges, past the page's padding.
+    margin-inline: -16px;
+    overflow-x: clip;
+    container-type: inline-size;
+  }
+
+  .group {
+    // On phones one photo leads and the next peeks in. The screen's height limits them
+    // too, to leave room for the words.
+    --photo-width: min(51.6cqw, 22.8svh);
+
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    min-width: 100%;
+    // Half the spacing on each side, so the two sets are spaced like their photos.
+    padding-inline: calc(var(--spacing) / 2);
+    // Waits until the link, the last thing to arrive, is in place.
+    animation: slide 65s linear calc(var(--link-appears) + 400ms) infinite;
+  }
+
+  .copy {
+    display: flex;
+  }
+
+  .slot,
+  .note {
+    flex: 0 0 var(--photo-width);
+  }
+
+  // Wide screens fit one set of photos across.
+  @media (min-width: 768px) {
+    .group {
+      --photo-width: calc(
+        (min(100cqw - 32px, 1800px) - (var(--count) - 1) * var(--spacing)) /
+          var(--count)
+      );
+    }
+  }
+
+  // A phone shows too little of the row to find the note by chance, so the loop starts
+  // with the note in the middle of the screen.
+  @media (max-width: 767px) {
+    .group {
+      --start: calc(
+        (var(--before-note) + 0.5) * (var(--photo-width) + var(--spacing)) - 50cqw
+      );
+
+      animation-name: slide-from-note;
+      animation-fill-mode: backwards;
+    }
+  }
+
+  .lane[data-paused="true"] .group {
+    animation-play-state: paused;
+  }
+
+  .pause {
+    display: grid;
+  }
+
+  .image,
+  .note {
+    animation: appear 1ms step-end backwards;
+  }
+
+  .image {
+    animation-delay: calc(var(--images-start) + var(--order) * var(--step));
+  }
+
+  .note {
+    animation-delay: var(--images-done);
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slide-from-note {
+  from {
+    transform: translateX(calc(-1 * var(--start)));
+  }
+
+  to {
+    transform: translateX(calc(-100% - var(--start)));
+  }
+}

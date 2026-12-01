@@ -15,13 +15,32 @@
     "languageLabel": "Language",
     "account": "Account"
   },
-  "Cover": {
-    "alt": "A figure behind a frosted glass door beside a tall wooden clock"
-  },
   "HomeStage": {
     "issue": "Issue 01",
     "about": "A magazine by September,\nmade in Istanbul.",
     "newsletter": "Join the free newsletter."
+  },
+  "LandingMap": {
+    "shopButton": "Get your print edition",
+    "headline": [
+      "Between East and West;",
+      "between past and future,",
+      "local and global,",
+      "light and shadow."
+    ],
+    "cities": {
+      "istanbul": "Istanbul",
+      "paris": "Paris",
+      "milan": "Milan",
+      "london": "London",
+      "berlin": "Berlin",
+      "newYork": "New York"
+    }
+  },
+  "HomePage": {
+    "releaseNote": "Issue 1 — December 2026",
+    "pausePhotos": "Pause the moving photos",
+    "playPhotos": "Play the moving photos"
   },
   "SiteFooter": {
     "byline": "A magazine by <link>September</link>",

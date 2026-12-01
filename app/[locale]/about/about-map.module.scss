@@ -1,0 +1,16 @@
+// Edge to edge, one screen tall below the header.
+.section {
+  // The height of the site header, which the map leaves room for.
+  --header-height: 52px;
+  display: flex;
+  flex-direction: column;
+  // Cancels the page's side padding.
+  margin: 0 -16px;
+  // Breathing room between the map and the rules above and below it.
+  padding: 12px 0;
+  border-top: var(--rule-width) solid currentColor;
+
+  @media (min-width: 768px) {
+    --header-height: 64px;
+  }
+}
