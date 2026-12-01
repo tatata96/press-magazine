@@ -97,11 +97,7 @@
     }
   },
   "SubscribePage": {
-    "heading": "Shop",
-    "lead": "Press is published twice a year.",
     "planChoice": "Choose your subscription",
-    "includesLabel": "Includes",
-    "priceNote": "One time payment",
     "cta": "Add to cart",
     "priceUnavailable": "Price unavailable",
     "unavailable": "Currently unavailable",
@@ -109,24 +105,32 @@
     "addError": "We could not add this to your cart. Please try again.",
     "metaTitle": "Shop",
     "metaDescription": "Subscribe to Press in print. Each purchase is for one issue, as a one-time payment with no automatic renewal.",
+    "sectionLabel": "The issue",
+    "coverAlt": "Cover of Press issue N° 31",
+    "coverPlaceholder": "Cover — Issue N° 31",
+    "priceNote": "One-time payment",
+    "specs": {
+      "pages": {
+        "label": "Pages",
+        "value": "120"
+      },
+      "languages": {
+        "label": "Languages",
+        "value": "Türkçe / English"
+      }
+    },
     "plans": {
       "digital": {
         "name": "Digital – 1 Issue",
-        "tagline": "Read Press on any screen.",
-        "benefits": [
-          "One digital PDF issue of PRESS",
-          "Email newsletter",
-          "One-time payment, no automatic renewal"
-        ]
+        "title": "Digital Edition,",
+        "titleAccent": "one issue.",
+        "note": "Includes the digital PDF issue and the email newsletter. No automatic renewal."
       },
       "print": {
         "name": "Print Edition – 1 Issue",
-        "tagline": "The issue in your hands.",
-        "benefits": [
-          "One print issue of PRESS",
-          "Email newsletter",
-          "One-time payment, no automatic renewal"
-        ]
+        "title": "Print Edition,",
+        "titleAccent": "one issue.",
+        "note": "Includes the print issue and the email newsletter. No automatic renewal.\nShipping cost is not included."
       }
     }
   },

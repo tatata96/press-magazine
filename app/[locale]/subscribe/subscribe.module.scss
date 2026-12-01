@@ -1,133 +1,104 @@
-// Split screen: a large image of the selected plan on the left, the plan
-// choice on a light panel on the right. On phones the image sits on top.
+// The current issue as one product: its cover on the left, the purchase details
+// and specifications on the right. On phones the cover sits on top.
 .main {
+  // Header height: its padding plus the logo.
+  --header-height: 52px;
+
   flex: none;
   display: grid;
-  width: 100%;
-  // The footer starts with a 48px gap of plain background above its rule. Pull
-  // the page down over it (and give the panel matching bottom padding) so no
-  // white strip shows between the page and the footer rule.
-  margin-bottom: -48px;
-
-  @media (min-width: 900px) {
-    grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
-    // Fills the first screen below the header (~78px) on desktop, plus the
-    // 48px footer gap it covers.
-    min-height: calc(100svh - 78px + 48px);
-  }
-}
-
-.stage {
-  position: relative;
-  min-height: 40svh;
-  overflow: hidden;
-  background: var(--border-subtle);
-  color: #ffffff;
-}
-
-.stageImage {
-  object-fit: cover;
-  opacity: 0;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity 0.4s ease;
-  }
-}
-
-.stageImageActive {
-  opacity: 1;
-}
-
-// Scrim keeps the white caption legible on any photo.
-.stageCaption {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 96px 16px 16px;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0));
-
-  p {
-    margin: 0;
-  }
-
-  @media (min-width: 900px) {
-    // Extra 48px: the stage's bottom edge runs under the footer gap (see .main).
-    padding: 120px 24px calc(24px + 48px);
-  }
-}
-
-.stageName {
-  font-family: var(--font-family-title);
-  font-size: var(--type-title-size);
-  line-height: var(--type-title-line-height);
-  letter-spacing: var(--type-title-letter-spacing);
-}
-
-.stageTagline {
-  font-style: italic;
-  font-size: var(--type-body-size);
-}
-
-.stagePrice {
-  margin-top: 8px;
-  font-family: var(--font-family-mono);
-  font-size: var(--type-body-size);
-
-  span {
-    text-transform: uppercase;
-    font-size: 14px;
-  }
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1fr);
+  // Centres the content in the height left over.
+  align-content: center;
   gap: 32px;
-  padding: 32px 16px 96px;
-  background: var(--field-focus-background);
+  width: 100%;
+  padding: 24px 16px 72px;
+  // Fills the first screen below the header, plus the 48px footer gap it covers.
+  min-height: calc(100svh - var(--header-height) + 48px);
+  // The footer starts with a 48px gap of plain background above its rule. Pull
+  // the page down over it (the bottom padding covers it) so no white strip shows
+  // between the page and the footer rule.
+  margin-bottom: -48px;
+  background: #f2f2f2;
+
+  @media (min-width: 768px) {
+    --header-height: 64px;
+  }
 
   @media (min-width: 900px) {
-    // Same bottom offset as .stageCaption, so the button and caption line up.
-    padding: 32px 48px calc(24px + 48px);
+    // Two compact columns, centred in the page.
+    grid-template-columns: repeat(2, minmax(0, 400px));
+    justify-content: center;
+    align-items: center;
+    column-gap: 64px;
+    padding: 40px 32px 88px;
   }
 }
 
-.intro {
+.showcase,
+.details {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  min-width: 0;
+}
+
+.coverStage {
+  display: flex;
+  justify-content: center;
+}
+
+.cover {
+  --cover-max-inline: min(60vw, 320px);
+
+  @media (min-width: 900px) {
+    --cover-max-inline: min(30vw, 340px);
+  }
+}
+
+// Shown until the product has a featured image in Shopify.
+.coverPlaceholder {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding: 16px 16px 16px 8%;
+  background: linear-gradient(160deg, #e4e4e4, #bdbdbd);
+  text-transform: uppercase;
+}
+
+// The section label sits level with the title's first line, against the right edge.
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+.sectionLabel {
+  margin: 0 0 0 auto;
+  text-transform: uppercase;
 }
 
 .heading {
   margin: 0;
   font-family: var(--font-family-title);
   font-weight: var(--font-weight-regular);
-  font-size: var(--type-title-size);
-  line-height: var(--type-title-line-height);
-  letter-spacing: var(--type-title-letter-spacing);
-}
+  font-size: 40px;
+  line-height: var(--type-display-line-height);
+  letter-spacing: var(--type-display-letter-spacing);
 
-.lead {
-  margin: 0;
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line-height);
+  em {
+    display: block;
+    font-family: var(--font-family-body);
+  }
 }
 
 .choices {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin: 0;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 16px 0 0;
   padding: 0;
   border: 0;
-}
-
-.legend {
-  margin: 0 0 4px;
-  padding: 0;
-  text-transform: uppercase;
 }
 
 // Names the radio group for assistive tech without showing a label.
@@ -140,146 +111,89 @@
   white-space: nowrap;
 }
 
-// One selectable card per plan; the native radio is kept for keyboard and
-// screen-reader behaviour and sits in the card's corner.
 .choice {
-  position: relative;
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px;
-  background: var(--background);
-  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
   cursor: pointer;
 
-  &:has(.radio:checked) {
-    border-color: var(--foreground);
-  }
-
-  &:has(.radio:focus-visible) {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
+  input {
+    margin: 0;
+    accent-color: var(--foreground);
   }
 }
 
-.radio {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  // Drawn explicitly instead of relying on the browser's native radio, so the
-  // checked state is always visible: a filled dot inside a ring.
-  appearance: none;
-  border: 1px solid var(--foreground);
-  border-radius: 50%;
-  background: var(--background);
-
-  &:checked {
-    background: radial-gradient(
-      circle,
-      var(--foreground) 0 5px,
-      var(--background) 6px
-    );
-  }
-}
-
-// The only plan on offer: no radio, so nothing is selectable and the text uses the full width.
-.choiceStatic {
-  cursor: default;
-
-  .choiceName,
-  .choiceTagline {
-    padding-right: 0;
-  }
-}
-
-// Also the placeholder (a plain span) for a product with no Shopify image.
-.thumb {
-  display: block;
-  background: var(--border-subtle);
-  width: 72px;
-  height: 90px;
-  object-fit: cover;
-}
-
-.choiceText {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.choiceName {
-  padding-right: 28px;
-  font-family: var(--font-family-title);
-  font-size: 24px;
-  line-height: 1.1;
-  letter-spacing: var(--type-title-letter-spacing);
-}
-
-.choiceTagline {
-  padding-right: 28px;
-  font-style: italic;
-  line-height: var(--type-body-line-height);
-}
-
-.choicePrice {
+.priceRow {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: baseline;
-  gap: 4px 12px;
-  margin-top: 8px;
-
-  span {
-    margin-left: auto;
-    text-align: right;
-    text-transform: uppercase;
-  }
+  gap: 8px 16px;
+  margin: 24px 0 0;
 }
 
-// Pushed to the bottom of the panel on desktop, taking the purchase section
-// below it along, so the benefits and the button stay together.
-.summary {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: auto;
+.price {
+  font-family: var(--font-family-mono);
+  font-size: 18px;
 }
 
-.benefitsStack {
-  display: grid;
-}
-
-.benefits {
-  grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  line-height: var(--type-body-line-height);
-}
-
-// visibility (not display) keeps the hidden list's height and hides it from
-// assistive tech.
-.benefitsHidden {
-  visibility: hidden;
+.priceNote {
+  text-transform: uppercase;
 }
 
 .purchase {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+  margin-top: 16px;
 }
 
-.cta {
+// Nested to outrank the shared button and label type styles.
+.purchase .cta {
   width: 100%;
+  min-height: 44px;
+  font-size: 12px;
 }
 
 .addError {
   margin: 0;
   line-height: var(--type-body-line-height);
+}
+
+.note {
+  max-width: 60ch;
+  // Honours the line breaks written in the message.
+  white-space: pre-line;
+  margin: 0;
+  line-height: var(--type-body-line-height);
+}
+
+.specs {
+  margin: 24px 0 0;
+  border-top: var(--rule-width) solid var(--foreground);
+}
+
+.spec {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: var(--rule-width) solid var(--foreground);
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+// Smaller than the shared mono size; nested to outrank .type-mono.
+.details {
+  .choice,
+  .priceNote,
+  .sectionLabel,
+  .note,
+  .specs {
+    font-size: 12px;
+  }
 }

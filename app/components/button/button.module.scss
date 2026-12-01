@@ -12,6 +12,12 @@
   border-radius: 0;
   cursor: pointer;
 
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
   &:hover {
     color: var(--foreground);
     background: var(--background);
