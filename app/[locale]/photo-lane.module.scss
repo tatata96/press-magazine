@@ -139,6 +139,8 @@
     margin-inline: -16px;
     overflow-x: clip;
     container-type: inline-size;
+    // A sideways swipe moves the loop (useScrollPush); the browser keeps the rest.
+    touch-action: pan-y pinch-zoom;
   }
 
   .group {
@@ -153,7 +155,7 @@
     // Half the spacing on each side, so the two sets are spaced like their photos.
     padding-inline: calc(var(--spacing) / 2);
     // Waits until the link, the last thing to arrive, is in place.
-    animation: slide 65s linear calc(var(--link-appears) + 400ms) infinite;
+    animation: slide 50s linear calc(var(--link-appears) + 400ms) infinite;
   }
 
   .copy {

@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import {Fragment, useState} from "react";
+import {Fragment, useRef, useState} from "react";
 import type {CSSProperties} from "react";
 import CoverSheen from "@/app/components/cover/CoverSheen";
 import {getEntranceOrder} from "./entrance-order";
 import {HOME_PHOTOS} from "./home-photos";
 import styles from "./photo-lane.module.scss";
+import {useScrollPush} from "./useScrollPush";
 
 // The release note stands halfway along the photos.
 const PHOTOS_BEFORE_NOTE = Math.ceil(HOME_PHOTOS.length / 2);
@@ -25,22 +26,31 @@ type PhotoLaneProps = {
   playLabel: string;
 };
 
-// A row of photos and the release note that moves from right to left in a loop. With a
-// reduced-motion preference it stands still.
+// A row of photos and the release note that moves from right to left in a loop, and
+// along with the visitor's scrolling. With a reduced-motion preference it stands still.
 export default function PhotoLane({
   releaseNote,
   pauseLabel,
   playLabel,
 }: PhotoLaneProps) {
   const [isPaused, setPaused] = useState(false);
+  const laneRef = useRef<HTMLDivElement>(null);
   const style: PageStyle = {"--before-note": PHOTOS_BEFORE_NOTE};
 
+  useScrollPush(laneRef);
+
   return (
-    <div className={styles.lane} style={style} data-paused={isPaused}>
+    <div
+      ref={laneRef}
+      className={styles.lane}
+      style={style}
+      data-paused={isPaused}
+    >
       <div className={styles.photos}>
         {SETS.map((set) => (
           <div
             key={set}
+            data-loop
             className={`${styles.group} ${set > 0 ? styles.copy : ""}`}
             aria-hidden={set > 0 || undefined}
           >
