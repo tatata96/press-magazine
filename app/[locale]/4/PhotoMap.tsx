@@ -17,7 +17,6 @@ import type {
   PictureNode,
 } from "./map-nodes";
 import MapLines from "./MapLines";
-import RingText from "./RingText";
 import {useMapIntro} from "./useMapIntro";
 
 // Matches the breakpoint in the stylesheet.
@@ -51,10 +50,16 @@ type PhotoMapProps = {
   cityNames: Record<CityId, string>;
   notes: Record<NoteId, string>;
   pageNames: Record<PageId, string>;
-  shopRingText: string;
+  shopButtonLabel: string;
   // How the lines come in on first load.
   lineStyle: LineStyle;
   isReplay?: boolean;
+  // Holds the first-load animation until the map is scrolled to.
+  startsInView?: boolean;
+  // The share of the available width the map takes on wider screens; 1 is all of it.
+  widthShare?: number;
+  // The map's height on wider screens, as a multiple of one screen.
+  heightShare?: number;
   children: ReactNode;
 };
 
@@ -131,9 +136,12 @@ export default function PhotoMap({
   cityNames,
   notes,
   pageNames,
-  shopRingText,
+  shopButtonLabel,
   lineStyle,
   isReplay = false,
+  startsInView = false,
+  widthShare = 1,
+  heightShare = 1,
   children,
 }: PhotoMapProps) {
   // How far each dragged node is from its starting place, in percent of the map.
@@ -147,9 +155,12 @@ export default function PhotoMap({
     lineStyle,
     Math.max(sequences.wide.length, sequences.tall.length),
     isReplay,
+    startsInView,
   );
   const mapStyle: MapStyle = {
     "--lead": intro.phase === "playing" ? intro.lead : 0,
+    "--width-share": widthShare,
+    "--height-share": heightShare,
   };
 
   // The phone and desktop arrangements differ, so switching starts afresh.
@@ -280,8 +291,8 @@ export default function PhotoMap({
       );
     }
 
-    if (art.type === "ring") {
-      return <RingText>{shopRingText}</RingText>;
+    if (art.type === "button") {
+      return shopButtonLabel;
     }
 
     return (
@@ -313,9 +324,8 @@ export default function PhotoMap({
     const className = [
       styles.frame,
       styles[node.corner],
-      node.art.type === "emblem" || node.art.type === "ring"
-        ? styles.roundFrame
-        : "",
+      node.art.type === "emblem" ? styles.roundFrame : "",
+      node.art.type === "button" ? `${styles.shopButton} type-mono` : "",
     ].join(" ");
     const picture = renderArt(node.art);
 
@@ -327,12 +337,11 @@ export default function PhotoMap({
       );
     }
 
-    // The ring's own words say where it leads, so it takes no name underneath.
-    const isRing = node.art.type === "ring";
+    // The button's own words say where it leads, so it takes no name underneath.
+    const isButton = node.art.type === "button";
 
     return (
       <Link
-        aria-label={isRing ? shopRingText : undefined}
         href={PAGE_PATHS[node.page]}
         className={className}
         draggable={false}
@@ -340,7 +349,7 @@ export default function PhotoMap({
         {...dragHandlers}
       >
         {picture}
-        {!isRing && (
+        {!isButton && (
           <span className={`${styles.pageName} type-mono`}>
             {pageNames[node.page]} <span aria-hidden="true">→</span>
           </span>
@@ -358,7 +367,7 @@ export default function PhotoMap({
     >
       {/* Without scripts nothing would end the wait, so the whole map shows at once. */}
       <noscript>
-        <style>{`[data-intro] > svg, [data-intro] [data-node] > * { visibility: visible !important; }`}</style>
+        <style>{`[data-intro] > svg, [data-intro] [data-node] > *, [data-intro] [data-phrase] { visibility: visible !important; opacity: 1 !important; }`}</style>
       </noscript>
       {(["wide", "tall"] as const).map((layout) => (
         <MapLines

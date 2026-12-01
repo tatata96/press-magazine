@@ -24,7 +24,12 @@ const FONT_OPTIONS = HEADLINE_FONTS.map(({id, name}) => ({
 }));
 
 const SIZE_RANGE = {min: 60, max: 130, step: 5};
-const INITIAL_SIZE = 100;
+const DESIGNED_SIZE = 100;
+// The map's share of the width available to it, in percent.
+const WIDTH_RANGE = {min: 60, max: 100, step: 5};
+// The map's height, in percent of one screen below the header.
+const HEIGHT_RANGE = {min: 70, max: 130, step: 5};
+const DESIGNED_HEIGHT = 100;
 
 type MapStudioProps = {
   content: MapContent;
@@ -39,8 +44,10 @@ export default function MapStudio({
   initialLineStyle,
 }: MapStudioProps) {
   const [font, setFont] = useState(initialFont);
-  const [size, setSize] = useState(INITIAL_SIZE);
+  const [size, setSize] = useState(DESIGNED_SIZE);
   const [lineStyle, setLineStyle] = useState(initialLineStyle);
+  const [width, setWidth] = useState(WIDTH_RANGE.max);
+  const [height, setHeight] = useState(DESIGNED_HEIGHT);
   // Counts requests to play the animation again; each one starts the map afresh.
   const [run, setRun] = useState(0);
 
@@ -58,6 +65,20 @@ export default function MapStudio({
       onReplay={replay}
       controls={
         <>
+          <RangeField
+            legend="Scene width"
+            {...WIDTH_RANGE}
+            value={width}
+            unit="%"
+            onChange={setWidth}
+          />
+          <RangeField
+            legend="Scene height"
+            {...HEIGHT_RANGE}
+            value={height}
+            unit="%"
+            onChange={setHeight}
+          />
           <RadioGroup
             legend="Story font"
             options={FONT_OPTIONS}
@@ -91,6 +112,8 @@ export default function MapStudio({
             {...content}
             lineStyle={lineStyle}
             isReplay={run > 0}
+            widthShare={width / 100}
+            heightShare={height / 100}
           >
             <MapHeadline
               phrases={content.phrases}

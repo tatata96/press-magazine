@@ -1,8 +1,7 @@
-import {getTranslations} from "next-intl/server";
+import {getMapContent} from "./get-map-content";
 import type {HeadlineFont} from "./headline-fonts";
 import type {LineStyle} from "./intro-timeline";
 import styles from "./map.module.scss";
-import type {MapContent} from "./map-content";
 import MapHeadline from "./MapHeadline";
 import MapStudio from "./MapStudio";
 import PhotoMap from "./PhotoMap";
@@ -21,29 +20,7 @@ export default async function MapDesign({
   headlineFont,
   hasControls = false,
 }: MapDesignProps) {
-  const [header, home, t] = await Promise.all([
-    getTranslations("Header"),
-    getTranslations("HomeStage"),
-    getTranslations("LandingMap"),
-  ]);
-  const content: MapContent = {
-    phrases: [0, 1, 2, 3].map((index) => t(`headline.${index}`)),
-    notes: {issue: home("issue"), intro: home("about")},
-    cityNames: {
-      istanbul: t("cities.istanbul"),
-      paris: t("cities.paris"),
-      milan: t("cities.milan"),
-      london: t("cities.london"),
-      berlin: t("cities.berlin"),
-      newYork: t("cities.newYork"),
-    },
-    pageNames: {
-      about: header("about"),
-      newsletter: header("newsletter"),
-      shop: header("subscribe"),
-    },
-    shopRingText: t("shopRing"),
-  };
+  const content = await getMapContent();
 
   return (
     <main className={styles.page}>

@@ -36,7 +36,10 @@ function useIntroTime(intro: MapIntro): number | null {
       frame = requestAnimationFrame(tick);
     });
 
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      setElapsed(0);
+    };
   }, [lead]);
 
   return lead === null ? null : lead + elapsed;

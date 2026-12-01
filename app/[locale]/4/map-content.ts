@@ -6,5 +6,5 @@ export type MapContent = {
   notes: Record<NoteId, string>;
   cityNames: Record<CityId, string>;
   pageNames: Record<PageId, string>;
-  shopRingText: string;
+  shopButtonLabel: string;
 };

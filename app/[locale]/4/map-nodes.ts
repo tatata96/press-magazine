@@ -44,10 +44,10 @@ type Art =
       // The part of the photo to keep when it is cropped to the shape.
       focus?: string;
     }
-  // The round Press logo, a drawn envelope, and words set around a circle.
+  // The round Press logo, a drawn envelope, and a button with words on it.
   | {type: "emblem"}
   | {type: "envelope"}
-  | {type: "ring"};
+  | {type: "button"};
 
 export type PictureNode = {
   kind: "picture";
@@ -68,7 +68,7 @@ export const NODES: MapNode[] = [
   {
     kind: "note",
     id: "issue",
-    wide: {x: 85, y: 6},
+    wide: {x: 86.5, y: 6},
     tall: {x: 72, y: 3},
   },
   {
@@ -83,7 +83,7 @@ export const NODES: MapNode[] = [
     corner: "topLeft",
     art: {type: "emblem"},
     page: "about",
-    wide: {x: 4, y: 5, width: 4.8},
+    wide: {x: 3, y: 5, width: 4.8},
     tall: {x: 6, y: 5, width: 10},
   },
   {
@@ -104,7 +104,7 @@ export const NODES: MapNode[] = [
     corner: "topRight",
     art: {type: "envelope"},
     page: "newsletter",
-    wide: {x: 92, y: 28, width: 7.2},
+    wide: {x: 96, y: 28, width: 7.2},
     tall: {x: 95, y: 41, width: 12},
   },
   {
@@ -123,10 +123,11 @@ export const NODES: MapNode[] = [
     kind: "picture",
     id: "shop",
     corner: "topLeft",
-    art: {type: "ring"},
+    art: {type: "button"},
     page: "shop",
-    wide: {x: 75, y: 64, width: 10},
-    tall: {x: 67, y: 62, width: 26},
+    wide: {x: 69, y: 73, width: 10},
+    // Far enough left for the button to stay on the narrowest phones.
+    tall: {x: 60, y: 62, width: 26},
   },
   {
     kind: "picture",
@@ -137,7 +138,7 @@ export const NODES: MapNode[] = [
       src: "/images/newsletter/newsletter-9.jpg",
       shape: "portrait",
     },
-    wide: {x: 98, y: 60, width: 11},
+    wide: {x: 97, y: 56, width: 11},
   },
   {
     kind: "picture",
@@ -160,19 +161,19 @@ export const NODES: MapNode[] = [
   {
     kind: "city",
     id: "paris",
-    wide: {x: 31, y: 55},
+    wide: {x: 29, y: 60},
     tall: {x: 17, y: 40},
   },
   {
     kind: "city",
     id: "milan",
-    wide: {x: 43, y: 62},
+    wide: {x: 43, y: 66},
     tall: {x: 40, y: 47},
   },
   {
     kind: "city",
     id: "london",
-    wide: {x: 23, y: 44},
+    wide: {x: 15, y: 40},
     tall: {x: 10, y: 23},
   },
   {
@@ -184,7 +185,7 @@ export const NODES: MapNode[] = [
   {
     kind: "city",
     id: "newYork",
-    wide: {x: 6, y: 62},
+    wide: {x: 6, y: 61},
     tall: {x: 7, y: 53},
   },
 ];

@@ -32,6 +32,12 @@
 
   @media (min-width: 768px) {
     --pin: 9px;
+    // Centred when narrowed. Phones have no room to spare, so neither share applies there.
+    // Never narrowed below the width at which the arrangement starts to crowd.
+    width: max(var(--width-share) * 100%, min(1100px, 100%));
+    height: calc((100svh - var(--header-height)) * var(--height-share));
+    min-height: calc(620px * var(--height-share));
+    margin-inline: auto;
   }
 }
 
@@ -294,43 +300,39 @@
   }
 }
 
-// Words around a circle. The disc behind them is filled, so no line crosses it.
-.ring {
-  display: block;
-  width: 100%;
-  height: auto;
-  font-family: var(--font-family-crit);
-  font-weight: var(--font-weight-semibold);
+// Where a narrow map brings a photo against the button, the button stays on top.
+.node:has(.shopButton) {
+  z-index: 3;
+}
+
+// A plain button in the site's style, as wide as its words need.
+.frame.shopButton {
+  width: max-content;
+  // Breaks the English label over two even lines, clear of the photo beside it.
+  max-width: calc(15ch + 26px);
+  padding: 10px 12px;
+  border: 1px solid var(--foreground);
+  color: var(--background);
+  background: var(--foreground);
+  text-align: center;
   text-transform: uppercase;
+  text-wrap: balance;
+  cursor: pointer;
 
-  circle {
-    fill: var(--background);
+  &:hover {
+    color: var(--foreground);
+    background: var(--background);
   }
 
-  // Only guides the letters.
-  path {
-    fill: none;
+  &:active {
+    cursor: grabbing;
   }
 
-  text {
-    fill: var(--foreground);
-  }
-}
-
-// The words turn slowly, and rest while pointed at or focused so they can be read.
-@media (prefers-reduced-motion: no-preference) {
-  .ring {
-    animation: turn 24s linear infinite;
-  }
-
-  .frame:is(:hover, :focus-visible) .ring {
-    animation-play-state: paused;
-  }
-}
-
-@keyframes turn {
-  to {
-    rotate: 1turn;
+  // Tighter, so it fits beside the home city on the narrowest phones.
+  @media (max-width: 767px) {
+    max-width: calc(13ch + 18px);
+    padding: 8px;
+    font-size: 12px;
   }
 }
 
@@ -403,17 +405,17 @@ a.frame:is(:hover, :focus-visible) .pageName {
   }
 
   span:nth-child(2) {
-    top: 48%;
+    top: 42%;
     left: max(0px, min(48%, 100% - var(--width-2) * 1em));
   }
 
   span:nth-child(3) {
-    top: 67%;
-    left: max(0px, min(17%, 100% - var(--width-3) * 1em));
+    top: 74%;
+    left: max(0px, min(19%, 100% - var(--width-3) * 1em));
   }
 
   span:nth-child(4) {
-    top: 85%;
+    top: 86%;
     left: max(0px, min(61%, 100% - var(--width-4) * 1em));
   }
 
@@ -467,6 +469,11 @@ a.frame:is(:hover, :focus-visible) .pageName {
 
   // The longest last phrase needs the right edge, below the photo there.
   @media (min-width: 768px) {
+    // The larger third phrase sits higher, so it clears the photo to its lower right.
+    span:nth-child(3) {
+      top: 70.5%;
+    }
+
     span:nth-child(4) {
       top: 89%;
       right: 3%;
@@ -489,8 +496,17 @@ a.frame:is(:hover, :focus-visible) .pageName {
 // as the lines reach it (see intro-timeline.ts). Parts appear at once, without fading.
 @media (prefers-reduced-motion: no-preference) {
   // The delay of each phrase is set where the heading is written.
-  .map:not([data-intro="done"]) .headline span {
+  .map:is([data-intro="pending"], [data-intro="playing"]) .headline span {
     animation: appear 1ms step-end backwards;
+  }
+
+  // Not yet scrolled to. Unlike hidden ones, transparent links can still take focus.
+  .map[data-intro="waiting"] {
+    .lines,
+    .node > *,
+    .headline span {
+      opacity: 0;
+    }
   }
 
   .map[data-intro="pending"] {
