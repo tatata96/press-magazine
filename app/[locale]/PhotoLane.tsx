@@ -44,14 +44,14 @@ export default function PhotoLane({
             className={`${styles.group} ${set > 0 ? styles.copy : ""}`}
             aria-hidden={set > 0 || undefined}
           >
-            {HOME_PHOTOS.map((src, index) => (
+            {HOME_PHOTOS.map(({src, share, followSeconds}, index) => (
               <Fragment key={src}>
                 {index === PHOTOS_BEFORE_NOTE && (
                   <p className={styles.note}>{releaseNote}</p>
                 )}
                 <div className={styles.slot}>
-                  {/* Light, drift and tilt that follow a mouse. */}
-                  <CoverSheen>
+                  {/* Light and vertical drift that follow a mouse. */}
+                  <CoverSheen share={share} followSeconds={followSeconds}>
                     <figure
                       className={styles.image}
                       style={getImageStyle(index)}

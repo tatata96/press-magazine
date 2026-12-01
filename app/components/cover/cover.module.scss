@@ -1,5 +1,5 @@
 // Wrapper that CoverSheen drives: it is translated for the drift and carries the
-// highlight position (--sheen-x/y, %) and the shadow offsets (--shadow-x/y, px).
+// highlight position (--sheen-x/y, %) and the shadow offset (--shadow-y, px).
 .sheen {
   display: block;
   will-change: transform;
