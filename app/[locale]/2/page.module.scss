@@ -1,0 +1,69 @@
+// Trial design. Layout and entrance timings come from the home page's styles.
+
+// The large wordmark stands in for the header's logo.
+:global(body):has(> .page:not([style*="display: none"]))
+  > :global(header)
+  a:has(> img) {
+  visibility: hidden;
+}
+
+.page {
+  // The logo file is 1223 x 513. The screen's height limits it too.
+  --wordmark-width: min(100vw - 16px, 1128px, 81.6svh);
+  // How much of the wordmark's height the tallest photos cover. More than about a quarter
+  // and the foot of the P is lost, so the name reads as another word.
+  --overlap: 0.24;
+}
+
+.wordmark {
+  width: var(--wordmark-width);
+  // Set low on the screen, which also gives it further to travel into the header.
+  margin-top: 10svh;
+}
+
+// The photos and the words under them, drawn up over the wordmark. 24px is the gap between
+// the page's items.
+.wordmark + div {
+  margin-top: calc(
+    -24px - var(--wordmark-width) * 513 / 1223 * var(--overlap)
+  );
+}
+
+// Held together while scrolling moves the photos (ScrollHold). It repeats the layout and
+// entrance that the home page gives its direct children.
+.held {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  // Room for the pause button, which sits in this corner.
+  padding-bottom: 24px;
+
+  @media (min-width: 768px) {
+    padding-bottom: 48px;
+  }
+
+  // The release note needs its own ground where it stands on the wordmark.
+  > div:first-child p {
+    position: relative;
+    align-self: flex-end;
+    padding-block: 16px;
+    background: var(--background);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    > p {
+      animation: appear 1ms step-end var(--text-appears) backwards;
+    }
+
+    > a {
+      animation: appear 1ms step-end var(--link-appears) backwards;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}

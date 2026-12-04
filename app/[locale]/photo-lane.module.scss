@@ -155,7 +155,7 @@
     // Half the spacing on each side, so the two sets are spaced like their photos.
     padding-inline: calc(var(--spacing) / 2);
     // Waits until the link, the last thing to arrive, is in place.
-    animation: slide 50s linear calc(var(--link-appears) + 400ms) infinite;
+    animation: slide 62.5s linear calc(var(--link-appears) + 400ms) infinite;
   }
 
   .copy {

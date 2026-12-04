@@ -1,0 +1,40 @@
+// Trial design.
+
+// The large wordmark stands in for the header's logo.
+:global(body):has(> .page:not([style*="display: none"]))
+  > :global(header)
+  a:has(> img) {
+  visibility: hidden;
+}
+
+// The first screen, below the header.
+.hero {
+  // The logo file is 1223 x 513. Both pieces are limited by the screen's height too.
+  --wordmark-width: min(100vw - 16px, 1176px, 96svh);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: calc(100svh - 52px);
+  // The wordmark is set low on the screen, which also gives it further to travel into
+  // the header.
+  padding: calc(10svh + 100px) 8px 48px;
+
+  @media (min-width: 768px) {
+    min-height: calc(100svh - 64px);
+    padding-top: calc(10svh + 40px);
+  }
+}
+
+.wordmark {
+  width: var(--wordmark-width);
+}
+
+// Starts about two thirds of the way down the wordmark.
+.cover {
+  --cover-max-inline: min(66vw, 40svh);
+
+  position: relative;
+  margin-top: calc(var(--wordmark-width) * 513 / 1223 * -0.32);
+}

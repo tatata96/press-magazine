@@ -1,0 +1,15 @@
+// Keeps the logo file's shape (1223 x 513) while its content is moving.
+.wordmark {
+  aspect-ratio: 1223 / 513;
+  line-height: 0;
+}
+
+// Shrinks towards its top edge, which is what lines up with the header logo.
+.moving {
+  transform-origin: 50% 0;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+}
