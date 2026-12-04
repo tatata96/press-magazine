@@ -39,6 +39,7 @@
   },
   "HomePage": {
     "releaseNote": "1. Sayı — Aralık 2026’da",
+    "coverPlaceholder": "Kapak yakında",
     "pausePhotos": "Hareketli fotoğrafları duraklat",
     "playPhotos": "Hareketli fotoğrafları oynat"
   },

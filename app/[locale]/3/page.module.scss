@@ -1,0 +1,151 @@
+// Trial design.
+
+// The large wordmark stands in for the header's logo.
+:global(body):has(> .page:not([style*="display: none"]))
+  > :global(header)
+  a:has(> img) {
+  visibility: hidden;
+}
+
+// Holds the first screen while the cover closes (CoverShutter).
+.track {
+  --header-height: 52px;
+  // The first screen, below the header.
+  --screen: calc(100svh - var(--header-height));
+
+  align-self: stretch;
+
+  @media (min-width: 768px) {
+    --header-height: 64px;
+  }
+
+  // Until CoverShutter has measured the cover.
+  @media (prefers-reduced-motion: no-preference) {
+    height: calc(var(--screen) * 1.5);
+  }
+}
+
+.hero {
+  // The logo file is 1223 x 513. Both pieces are limited by the screen's height too.
+  --wordmark-width: min(100vw - 16px, 1176px, 96svh);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--screen);
+  // The wordmark is set low on the screen, which also gives it further to travel into
+  // the header.
+  padding: 8svh 8px 48px;
+
+  @media (prefers-reduced-motion: no-preference) {
+    position: sticky;
+    top: var(--header-height);
+  }
+}
+
+.wordmark {
+  width: var(--wordmark-width);
+}
+
+// Starts about two thirds of the way down the wordmark.
+.cover {
+  // Fits short phone screens, so all of the cover can be seen closing.
+  --cover-max-inline: min(66vw, 36svh);
+  // How much of the cover has closed, from 0 to 1.
+  --closed: 0;
+
+  position: relative;
+  margin-top: calc(var(--wordmark-width) * 513 / 1223 * -0.32);
+}
+
+// The bottom edge rises to the top. The allowance on the other sides keeps the outline,
+// which straddles the edge.
+.window {
+  clip-path: inset(-24px -24px calc(var(--closed) * 100%));
+}
+
+// The rising edge, so the box stays a box as it closes.
+.cover::after {
+  position: absolute;
+  z-index: 1;
+  right: -1px;
+  bottom: calc(var(--closed) * 100% - 1px);
+  left: -1px;
+  height: 2px;
+  background: var(--foreground);
+  content: "";
+}
+
+// A flat line drawing, shaped like the printed magazine (A4). The screen's height limits it
+// so the whole box can be seen.
+.placeholder {
+  position: relative;
+  width: min(var(--cover-max-inline), 480px);
+  // Lets the words scale with the box.
+  container-type: inline-size;
+}
+
+.crossedBox {
+  display: block;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  // The outline straddles the edge, so half of it falls outside the box.
+  overflow: visible;
+  fill: var(--background);
+  stroke: var(--foreground);
+
+  rect {
+    stroke-width: 2px;
+  }
+
+  line {
+    stroke-width: 1.5px;
+  }
+}
+
+// Tags of type stacked in the box's top left corner.
+.label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  padding: 5cqw;
+  font-family: var(--font-family-crit);
+  font-weight: var(--font-weight-semibold);
+  // Never below a readable size on narrow screens.
+  font-size: max(11px, 3.85cqw);
+  line-height: 1;
+  text-transform: uppercase;
+
+  span {
+    padding: 0.2em 0.3em;
+    background: var(--background);
+    box-shadow: inset 0 0 0 1px var(--foreground);
+  }
+
+  // Neighbouring tags share one rule between them.
+  span + span {
+    margin-top: -1px;
+  }
+}
+
+// Under the wordmark, which is there from the start, the box and then its words, all
+// together, arrive in hard cuts, once. Hidden with opacity, so screen readers still get the words.
+@media (prefers-reduced-motion: no-preference) {
+  .cover {
+    animation: stamp 1ms step-end 300ms backwards;
+  }
+
+  .label span {
+    animation: stamp 1ms step-end 600ms backwards;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+  }
+}
