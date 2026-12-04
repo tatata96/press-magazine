@@ -17,7 +17,7 @@ const MIN_FLICK_SPEED = 0.2;
 const MAX_FLICK_SPEED = 3;
 
 // Shifts each group's own CSS animation, so the loop carries on from the new position.
-export function moveLoop(lane: HTMLElement, pixels: number) {
+function moveLoop(lane: HTMLElement, pixels: number) {
   for (const group of lane.querySelectorAll<HTMLElement>("[data-loop]")) {
     for (const animation of group.getAnimations()) {
       const timing = animation.effect?.getComputedTiming();

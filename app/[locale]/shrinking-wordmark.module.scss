@@ -4,6 +4,13 @@
   line-height: 0;
 }
 
+// GSAP nudges the page by a pixel on touch screens. The browser's scroll anchoring would
+// then jump down the page as ScrollHold makes it taller. Only while the wordmark's page is
+// shown: the router can keep a page it has left in the document, hidden.
+:global(html):has(main:not([style*="display: none"]) .wordmark) {
+  overflow-anchor: none;
+}
+
 // Shrinks towards its top edge, which is what lines up with the header logo.
 .moving {
   transform-origin: 50% 0;

@@ -7,12 +7,6 @@
   visibility: hidden;
 }
 
-// GSAP nudges the page by a pixel on touch screens. The browser's scroll anchoring would
-// then jump down the page as ScrollHold makes it taller.
-:global(html):has(.page:not([style*="display: none"])) {
-  overflow-anchor: none;
-}
-
 .page {
   // The logo file is 1223 x 513. The screen's height limits it too.
   // Phones leave a wider margin at the sides.

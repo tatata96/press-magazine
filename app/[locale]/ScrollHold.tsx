@@ -3,14 +3,12 @@
 import {useEffect, useRef} from "react";
 import type {ReactNode} from "react";
 import styles from "./scroll-hold.module.scss";
-import {createLoopGlide, moveLoop} from "./useScrollPush";
+import {createLoopGlide} from "./useScrollPush";
 
 type ScrollHoldProps = {
   children: ReactNode;
   className?: string;
   isCentred?: boolean;
-  waitsForHold?: boolean;
-  isSmoothed?: boolean;
 };
 
 // Holds its content below the header (with `isCentred`, midway down the space under it, for
@@ -18,15 +16,13 @@ type ScrollHoldProps = {
 // it instead: down goes forward, up goes back. It is held for one full round of the loop,
 // the photos travelling as far as the visitor scrolls. Scrolling itself stays native. The
 // content is not held with a reduced-motion preference, or when the screen is too short to
-// show it down to its last link, which holding would cut off. With `waitsForHold`, the
-// loop stands still until the content is first held in place, and again above that point.
-// With `isSmoothed`, the loop glides after the scroll instead of matching it exactly.
+// show it down to its last link, which holding would cut off. The loop stands still until
+// the content is first held in place, and again above that point, and glides after the
+// scroll rather than matching it exactly.
 export default function ScrollHold({
   children,
   className,
   isCentred = false,
-  waitsForHold = false,
-  isSmoothed = false,
 }: ScrollHoldProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const heldRef = useRef<HTMLDivElement>(null);
@@ -66,7 +62,7 @@ export default function ScrollHold({
 
     // Tells the photo loop's styles whether the content has reached its place.
     const markHold = () => {
-      if (waitsForHold && holdPixels > 0) {
+      if (holdPixels > 0) {
         // A pixel of slack, as scroll positions can be fractions.
         const isWaiting = track.getBoundingClientRect().top > holdTop + 1;
 
@@ -109,13 +105,7 @@ export default function ScrollHold({
       const offset = getOffset();
 
       if (offset !== previousOffset) {
-        const pixels = offset - previousOffset;
-
-        if (isSmoothed) {
-          glide.push(pixels);
-        } else {
-          moveLoop(held, pixels);
-        }
+        glide.push(offset - previousOffset);
         previousOffset = offset;
       }
     };
@@ -134,7 +124,7 @@ export default function ScrollHold({
       motion.removeEventListener("change", measure);
       release();
     };
-  }, [isCentred, waitsForHold, isSmoothed]);
+  }, [isCentred]);
 
   return (
     <div ref={trackRef} className={styles.track}>
