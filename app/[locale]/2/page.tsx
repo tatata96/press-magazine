@@ -39,8 +39,8 @@ export default async function PhotosOverWordmarkPage() {
   return (
     <main className={`${homeStyles.page} ${styles.page}`} style={PAGE_STYLE}>
       <h1 className={homeStyles.hidden}>{metadata("siteName")}</h1>
-      <ShrinkingWordmark className={styles.wordmark} />
-      <ScrollHold className={styles.held} isCentred>
+      <ShrinkingWordmark className={styles.wordmark} usesScrollTrigger />
+      <ScrollHold className={styles.held} isCentred waitsForHold isSmoothed>
         <PhotoLane
           releaseNote={page("releaseNote")}
           pauseLabel={page("pausePhotos")}

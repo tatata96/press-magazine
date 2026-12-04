@@ -7,12 +7,29 @@
   visibility: hidden;
 }
 
+// GSAP nudges the page by a pixel on touch screens. The browser's scroll anchoring would
+// then jump down the page as ScrollHold makes it taller.
+:global(html):has(.page:not([style*="display: none"])) {
+  overflow-anchor: none;
+}
+
 .page {
   // The logo file is 1223 x 513. The screen's height limits it too.
-  --wordmark-width: min(100vw - 16px, 1128px, 81.6svh);
+  // Phones leave a wider margin at the sides.
+  --wordmark-width: min(78vw, 81.6svh);
   // How much of the wordmark's height the tallest photos cover. More than about a quarter
   // and the foot of the P is lost, so the name reads as another word.
   --overlap: 0.24;
+
+  @media (min-width: 768px) {
+    --wordmark-width: min(100vw - 16px, 1128px, 81.6svh);
+  }
+}
+
+// The wordmark is there from the start, so the photos follow it sooner than they follow the
+// header's logo on the home page. `main` outranks the home page's value.
+main.page {
+  --images-start: 150ms;
 }
 
 .wordmark {

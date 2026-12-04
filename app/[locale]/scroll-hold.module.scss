@@ -2,3 +2,13 @@
 .track {
   align-self: stretch;
 }
+
+// Measures the screen as it is with a phone's toolbar showing. Takes no space.
+.screen {
+  position: fixed;
+  top: 0;
+  width: 0;
+  height: 100svh;
+  visibility: hidden;
+  pointer-events: none;
+}

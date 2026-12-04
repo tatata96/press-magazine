@@ -193,6 +193,13 @@
     }
   }
 
+  // Where ScrollHold waits for the hold, the loop stands still until then. It has no start
+  // delay there, which would otherwise only begin to count down once the content is held.
+  :global([data-hold]) .group {
+    animation-delay: 0s;
+  }
+
+  :global([data-hold="waiting"]) .group,
   .lane[data-paused="true"] .group {
     animation-play-state: paused;
   }
