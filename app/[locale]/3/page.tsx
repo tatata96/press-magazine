@@ -1,9 +1,8 @@
 import type {Metadata} from "next";
 import {getTranslations} from "next-intl/server";
+import {Fragment} from "react";
 import type {CSSProperties} from "react";
-import Image from "next/image";
 import CoverSheen from "@/app/components/cover/CoverSheen";
-import coverStyles from "@/app/components/cover/cover.module.scss";
 import {Link} from "@/i18n/navigation";
 import {getPageMetadata} from "@/lib/seo";
 import {HOME_PHOTOS} from "../home-photos";
@@ -47,16 +46,24 @@ export default async function CoverOverWordmarkPage() {
         <ShrinkingWordmark className={styles.wordmark} />
         <div className={styles.cover}>
           <CoverSheen share={0.6} followSeconds={0.8}>
-            <figure className={coverStyles.cover}>
-              <Image
-                src="/images/newsletter/newsletter-11.jpg"
-                alt=""
-                width={2599}
-                height={3544}
-                sizes="(min-width: 768px) 480px, 70vw"
-                loading="eager"
-              />
-            </figure>
+            {/* Placeholder for the cover: a crossed box, which may also stay as it is.
+                Its words are not final, and the Turkish is unreviewed. */}
+            <div className={styles.placeholder}>
+              <svg className={styles.crossedBox} aria-hidden="true">
+                <rect width="100%" height="100%" />
+                <line x1="0" y1="0" x2="100%" y2="100%" />
+                <line x1="100%" y1="0" x2="0" y2="100%" />
+              </svg>
+              <p className={styles.label}>
+                {page("coverPlaceholder")
+                  .split(" ")
+                  .map((word) => (
+                    <Fragment key={word}>
+                      <span>{word}</span>{" "}
+                    </Fragment>
+                  ))}
+              </p>
+            </div>
           </CoverSheen>
         </div>
       </div>

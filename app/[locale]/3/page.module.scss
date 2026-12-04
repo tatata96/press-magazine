@@ -38,3 +38,80 @@
   position: relative;
   margin-top: calc(var(--wordmark-width) * 513 / 1223 * -0.32);
 }
+
+// A flat line drawing, shaped like the printed magazine (A4). The screen's height limits it
+// so the whole box can be seen.
+.placeholder {
+  position: relative;
+  width: min(var(--cover-max-inline), 480px);
+  // Lets the words scale with the box.
+  container-type: inline-size;
+}
+
+.crossedBox {
+  display: block;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  // The outline straddles the edge, so half of it falls outside the box.
+  overflow: visible;
+  fill: var(--background);
+  stroke: var(--foreground);
+
+  rect {
+    stroke-width: 2px;
+  }
+
+  line {
+    stroke-width: 1.5px;
+  }
+}
+
+// Tags of type stacked in the box's top left corner.
+.label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  padding: 5cqw;
+  font-family: var(--font-family-crit);
+  font-weight: var(--font-weight-semibold);
+  // Never below a readable size on narrow screens.
+  font-size: max(11px, 3.85cqw);
+  line-height: 1;
+  text-transform: uppercase;
+
+  span {
+    padding: 0.2em 0.3em;
+    background: var(--background);
+    box-shadow: inset 0 0 0 1px var(--foreground);
+  }
+
+  // Neighbouring tags share one rule between them.
+  span + span {
+    margin-top: -1px;
+  }
+}
+
+// Hard cuts only: each word is slammed down in turn, once, and stays. Words are hidden with
+// opacity, so screen readers still get them.
+@media (prefers-reduced-motion: no-preference) {
+  .label span {
+    animation: stamp 1ms step-end 240ms backwards;
+  }
+
+  .label span:nth-of-type(2) {
+    animation-delay: 660ms;
+  }
+
+  .label span:nth-of-type(3) {
+    animation-delay: 1080ms;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+  }
+}

@@ -39,6 +39,7 @@
   },
   "HomePage": {
     "releaseNote": "Issue 1 — December 2026",
+    "coverPlaceholder": "Cover coming soon",
     "pausePhotos": "Pause the moving photos",
     "playPhotos": "Play the moving photos"
   },
