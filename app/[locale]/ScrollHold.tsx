@@ -5,10 +5,6 @@ import type {ReactNode} from "react";
 import styles from "./scroll-hold.module.scss";
 import {moveLoop} from "./useScrollPush";
 
-// How long the section is held, as a share of the screen's height. The photos travel as far
-// as the visitor scrolls, so this is about three of them.
-const HOLD_SHARE = 0.8;
-
 type ScrollHoldProps = {
   children: ReactNode;
   className?: string;
@@ -16,8 +12,9 @@ type ScrollHoldProps = {
 };
 
 // Holds its content below the header (with `isCentred`, midway down the space under it, for
-// content that does not fill that space itself) for part of the scroll, and moves the photo loop
-// inside it instead: down goes forward, up goes back. Scrolling itself stays native. The
+// content that does not fill that space itself) while scrolling moves the photo loop inside
+// it instead: down goes forward, up goes back. It is held for one full round of the loop,
+// the photos travelling as far as the visitor scrolls. Scrolling itself stays native. The
 // content is not held with a reduced-motion preference, or when the screen is too short to
 // show it down to its last link, which holding would cut off.
 export default function ScrollHold({
@@ -66,12 +63,15 @@ export default function ScrollHold({
 
       const spareHeight = window.innerHeight - headerHeight - neededHeight;
 
-      if (!motion.matches || spareHeight < 0) {
+      const loop = held.querySelector<HTMLElement>("[data-loop]");
+
+      if (!loop || !motion.matches || spareHeight < 0) {
         release();
         return;
       }
       holdTop = headerHeight + (isCentred ? spareHeight / 2 : 0);
-      holdPixels = Math.round(window.innerHeight * HOLD_SHARE);
+      // One group of photos is one round of the loop.
+      holdPixels = loop.offsetWidth;
       track.style.height = `${held.offsetHeight + holdPixels}px`;
       held.style.position = "sticky";
       held.style.top = `${holdTop}px`;

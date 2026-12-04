@@ -94,8 +94,8 @@
   }
 }
 
-// Under the wordmark, which is there from the start, the box and then its words arrive one
-// at a time in hard cuts, once. Hidden with opacity, so screen readers still get the words.
+// Under the wordmark, which is there from the start, the box and then its words, all
+// together, arrive in hard cuts, once. Hidden with opacity, so screen readers still get the words.
 @media (prefers-reduced-motion: no-preference) {
   .cover {
     animation: stamp 1ms step-end 1100ms backwards;
@@ -103,14 +103,6 @@
 
   .label span {
     animation: stamp 1ms step-end 1600ms backwards;
-  }
-
-  .label span:nth-of-type(2) {
-    animation-delay: 1950ms;
-  }
-
-  .label span:nth-of-type(3) {
-    animation-delay: 2300ms;
   }
 }
 
