@@ -191,10 +191,9 @@
     "signIn": "Sign in"
   },
   "NewsletterPage": {
-    "heading": "Letter",
     "lead": "Stay in the loop between issues.",
-    "body": "Carefully curated selections, in your inbox with our weekly newsletter.",
     "signupTitle": "Sign up for our newsletter",
+    "free": "Free",
     "metaTitle": "Newsletter",
     "metaDescription": "Carefully curated selections, in your inbox with our weekly newsletter."
   },
