@@ -155,7 +155,7 @@
     // Half the spacing on each side, so the two sets are spaced like their photos.
     padding-inline: calc(var(--spacing) / 2);
     // Waits until the link, the last thing to arrive, is in place.
-    animation: slide 50s linear calc(var(--link-appears) + 400ms) infinite;
+    animation: slide 62.5s linear calc(var(--link-appears) + 400ms) infinite;
   }
 
   .copy {
@@ -193,6 +193,13 @@
     }
   }
 
+  // Where ScrollHold waits for the hold, the loop stands still until then. It has no start
+  // delay there, which would otherwise only begin to count down once the content is held.
+  :global([data-hold]) .group {
+    animation-delay: 0s;
+  }
+
+  :global([data-hold="waiting"]) .group,
   .lane[data-paused="true"] .group {
     animation-play-state: paused;
   }
