@@ -1,4 +1,5 @@
-import type {CSSProperties} from "react";
+import type {CSSProperties, ReactNode} from "react";
+import {BLOCK_COLUMNS, getShapeOrder} from "./entrance";
 import {getNoise} from "./noise";
 import PhotoWindow from "./PhotoWindow";
 import styles from "./newsletter.module.scss";
@@ -6,7 +7,6 @@ import styles from "./newsletter.module.scss";
 // Ten columns (see newsletter.module.scss). The photos take the second and third from each
 // side; the boxes share the rest, outer columns first so they frame the cover.
 const COLUMNS = 10;
-const BOX_COLUMNS = [0, 9, 3, 4, 5, 6, 0];
 const SEED = 1;
 // One row of the eight the art is divided into, as a percentage of its height.
 const ROW = 12.5;
@@ -18,7 +18,7 @@ type BoxStyle = CSSProperties & Record<`--${string}`, string | number>;
 function getBoxStyle(index: number, column: number): BoxStyle {
   const height = ROW * (getNoise(index, SEED + 1) < 0.6 ? 1.5 : 2.5);
   // Boxes sharing a column start in opposite halves.
-  const isLower = (index % 2 === 1) !== index >= new Set(BOX_COLUMNS).size;
+  const isLower = (index % 2 === 1) !== index >= new Set(BLOCK_COLUMNS).size;
   const top =
     (isLower ? 58 : 8) + (getNoise(index, SEED + 2) - 0.5) * ROW * 2;
   const bottom = 100 - top - height;
@@ -27,6 +27,9 @@ function getBoxStyle(index: number, column: number): BoxStyle {
   const bottomWay = getNoise(index, SEED + 7) < 0.5 ? -1 : 1;
 
   return {
+    "--order": getShapeOrder(index),
+    // Stretching in, it grows from the edge nearer to it.
+    "--grow-from": isLower ? "100% 0 0" : "0 0 100%",
     left: `${(column / COLUMNS) * 100}%`,
     width: `${100 / COLUMNS}%`,
     "--top": `${top}%`,
@@ -39,18 +42,19 @@ function getBoxStyle(index: number, column: number): BoxStyle {
 }
 
 // Black boxes that stretch and shrink, and two shapes that show photos.
-export default function NewsletterArt() {
+export default function NewsletterArt({children}: {children: ReactNode}) {
   return (
     <div className={styles.art} aria-hidden="true">
-      {BOX_COLUMNS.map((column, index) => (
+      {BLOCK_COLUMNS.map((column, index) => (
         <span
           key={index}
           className={styles.box}
           style={getBoxStyle(index, column)}
         />
       ))}
-      <PhotoWindow side="left" photos={[2, 4]} />
-      <PhotoWindow side="right" photos={[8, 12]} />
+      <PhotoWindow side="left" photos={[2, 4]} order={getShapeOrder(7)} />
+      <PhotoWindow side="right" photos={[8, 12]} order={getShapeOrder(8)} />
+      {children}
     </div>
   );
 }

@@ -1,10 +1,10 @@
 import type {Metadata} from "next";
-import {getLocale, getTranslations} from "next-intl/server";
-import {getCountryOptions} from "@/app/api/newsletter/countries";
+import {getTranslations} from "next-intl/server";
 import {getPageMetadata} from "@/lib/seo";
+import ArtWords from "./ArtWords";
 import NewsletterArt from "./NewsletterArt";
-import NewsletterForm from "./NewsletterForm";
-import styles from "./newsletter.module.scss";
+import NewsletterCover from "./NewsletterCover";
+import NewsletterStudio from "./NewsletterStudio";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("NewsletterPage");
@@ -16,27 +16,16 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function NewsletterPage() {
-  const [t, locale] = await Promise.all([
-    getTranslations("NewsletterPage"),
-    getLocale(),
-  ]);
-
+export default function NewsletterPage() {
   return (
-    <main className={styles.main}>
-      <div className={styles.poster}>
-        <h1 className={styles.lead}>{t("lead")}</h1>
-        <div className={styles.signupColumn}>
-          <section className={styles.signup} aria-label={t("signupTitle")}>
-            <NewsletterForm countries={getCountryOptions(locale)} />
-          </section>
-        </div>
-        <NewsletterArt />
-        <p className={`${styles.free} type-mono`}>
-          <span className={styles.squares} aria-hidden="true" />
-          {t("free")}
-        </p>
-      </div>
-    </main>
+    <NewsletterStudio>
+      <NewsletterCover
+        art={
+          <NewsletterArt>
+            <ArtWords />
+          </NewsletterArt>
+        }
+      />
+    </NewsletterStudio>
   );
 }

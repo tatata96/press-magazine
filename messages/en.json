@@ -194,6 +194,14 @@
     "lead": "Stay in the loop between issues.",
     "signupTitle": "Sign up for our newsletter",
     "free": "Free",
+    "topics": {
+      "culture": "Culture",
+      "art": "Art",
+      "photography": "Photography",
+      "music": "Music",
+      "fashion": "Fashion",
+      "city": "City"
+    },
     "metaTitle": "Newsletter",
     "metaDescription": "Carefully curated selections, in your inbox with our weekly newsletter."
   },

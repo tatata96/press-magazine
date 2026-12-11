@@ -2,6 +2,10 @@
 // with the art across the full width behind it and the small print along the foot.
 .main {
   --header-height: 52px;
+  // No entrance unless the controls choose one: everything starts at once.
+  --step: 0ms;
+  --images-start: 0ms;
+  --motion-start: 0ms;
   display: grid;
   flex: 1 0 auto;
   grid-template-columns: minmax(0, 1fr) minmax(0, 480px) minmax(0, 1fr);
@@ -146,27 +150,44 @@
   visibility: hidden;
 }
 
+// Switched off in the controls, leaving the shapes black.
+[data-photos="off"] .view img {
+  display: none;
+}
+
 // The art's movement, skipped for people who prefer reduced motion.
 @media (prefers-reduced-motion: no-preference) {
   // The two edges move on different clocks, so a box changes shape without travelling.
   .box {
     animation:
-      stretch-top var(--top-time) ease-in-out infinite alternate,
-      stretch-bottom var(--bottom-time) ease-in-out infinite alternate;
+      appear 1ms step-end
+        calc(var(--images-start) + var(--order) * var(--step)) backwards,
+      stretch-top calc(var(--top-time) / var(--box-speed, 1)) ease-in-out
+        var(--motion-start) infinite alternate,
+      stretch-bottom calc(var(--bottom-time) / var(--box-speed, 1)) ease-in-out
+        var(--motion-start) infinite alternate;
+  }
+
+  .window {
+    animation: appear 1ms step-end
+      calc(var(--images-start) + var(--order) * var(--step)) backwards;
   }
 
   // Closes completely and reopens; the content changes while it is shut.
   .view {
-    animation: close-shape var(--clip-time) ease-in-out infinite alternate;
+    animation: close-shape var(--clip-time) ease-in-out var(--motion-start)
+      infinite alternate;
   }
 
   // One round is four openings, each twice --clip-time long.
   .view img:first-child {
-    animation: show-first calc(var(--clip-time) * 8) step-end infinite;
+    animation: show-first calc(var(--clip-time) * 8) step-end
+      var(--motion-start) infinite;
   }
 
   .view img:last-child {
-    animation: show-second calc(var(--clip-time) * 8) step-end infinite;
+    animation: show-second calc(var(--clip-time) * 8) step-end
+      var(--motion-start) infinite;
   }
 
   .window[data-side="left"] .view {
@@ -175,6 +196,106 @@
 
   .window[data-side="right"] .view {
     --clip-time: 7.2s;
+  }
+
+  // The entrances, chosen in the controls. Pop: shapes appear a step apart, then everything
+  // starts to move. The two 400ms and the nine shapes match entrance.ts.
+  [data-entrance="pop"] {
+    .main {
+      --step: var(--appear-step, 150ms);
+      --images-start: 400ms;
+      --motion-start: calc(var(--images-start) + 9 * var(--step) + 400ms);
+      // A popping form is one of the last to arrive: two shapes still follow it.
+      --form-start: calc(var(--images-start) + 6.5 * var(--step));
+    }
+
+    .free {
+      animation: appear 1ms step-end var(--motion-start) backwards;
+    }
+  }
+
+  // Slide: every shape stretches in at once, as the boxes move, then carries on.
+  [data-entrance="slide"] {
+    .main {
+      --motion-start: 900ms;
+    }
+
+    .box {
+      animation:
+        grow 900ms ease-in-out backwards,
+        stretch-top calc(var(--top-time) / var(--box-speed, 1)) ease-in-out
+          var(--motion-start) infinite alternate,
+        stretch-bottom calc(var(--bottom-time) / var(--box-speed, 1)) ease-in-out
+          var(--motion-start) infinite alternate;
+    }
+
+    .window {
+      animation: none;
+    }
+
+    .view {
+      animation:
+        grow 900ms ease-in-out backwards,
+        close-shape var(--clip-time) ease-in-out var(--motion-start) infinite
+          alternate;
+    }
+  }
+
+  // The form's card, which is the heading and the form below it. Popping, it comes near the
+  // end of the entrance.
+  [data-form-entrance="pop"] {
+    .lead,
+    .signupColumn {
+      animation: appear 1ms step-end
+        calc(var(--form-start, var(--motion-start)) + var(--form-delay))
+        backwards;
+    }
+  }
+
+  // Sliding, it is uncovered from top to bottom: the heading speeds up, then the form
+  // carries on and slows, so the two read as one movement.
+  [data-form-entrance="slide"] {
+    .lead,
+    .signupColumn {
+      --grow-from: 0 0 100%;
+    }
+
+    .lead,
+    .signupColumn {
+      position: relative;
+
+      // The card's bottom border, riding the edge as it travels down.
+      &::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        left: 0;
+        height: 2px;
+        background: var(--foreground);
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    // The line takes the same time and easing as the edge it sits on.
+    .lead {
+      animation: grow 200ms ease-in var(--form-delay) backwards;
+
+      &::after {
+        right: -2px;
+        left: -2px;
+        animation: ride-heading 200ms ease-in var(--form-delay) backwards;
+      }
+    }
+
+    .signupColumn {
+      animation: grow 700ms ease-out calc(var(--form-delay) + 200ms) backwards;
+
+      &::after {
+        animation: ride-form 700ms ease-out calc(var(--form-delay) + 200ms)
+          backwards;
+      }
+    }
   }
 }
 
@@ -208,6 +329,47 @@
 
   37.5% {
     visibility: visible;
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(var(--grow-from));
+  }
+
+  to {
+    clip-path: inset(0 0);
+  }
+}
+
+// The heading has a top border, which its positions are measured from inside.
+@keyframes ride-heading {
+  from {
+    top: -4px;
+    opacity: 1;
+  }
+
+  to {
+    top: calc(100% - 2px);
+    opacity: 1;
+  }
+}
+
+@keyframes ride-form {
+  from {
+    top: -2px;
+    opacity: 1;
+  }
+
+  to {
+    top: calc(100% - 2px);
+    opacity: 1;
   }
 }
 

@@ -194,6 +194,14 @@
     "lead": "Sayılar arasında haberdar kal.",
     "signupTitle": "Bültenimize kaydol",
     "free": "Ücretsiz",
+    "topics": {
+      "culture": "Kültür",
+      "art": "Sanat",
+      "photography": "Fotoğraf",
+      "music": "Müzik",
+      "fashion": "Moda",
+      "city": "Şehir"
+    },
     "metaTitle": "Bülten",
     "metaDescription": "Özenle seçilmiş içerikler, haftalık bültenimizle gelen kutunda."
   },
