@@ -3,9 +3,6 @@ import {getNoise} from "./noise";
 import PhotoWindow from "./PhotoWindow";
 import styles from "./newsletter.module.scss";
 
-// The newsletter photos the home page does not already use.
-const PHOTOS = [2, 4, 6, 7, 8, 12, 13];
-
 // Ten columns (see newsletter.module.scss). The photos take the second and third from each
 // side; the boxes share the rest, outer columns first so they frame the cover.
 const COLUMNS = 10;
@@ -41,7 +38,7 @@ function getBoxStyle(index: number, column: number): BoxStyle {
   };
 }
 
-// Black boxes that stretch and shrink, and two photos that open and close.
+// Black boxes that stretch and shrink, and two shapes that show photos.
 export default function NewsletterArt() {
   return (
     <div className={styles.art} aria-hidden="true">
@@ -49,17 +46,11 @@ export default function NewsletterArt() {
         <span
           key={index}
           className={styles.box}
-          // Narrow screens give the outer three columns on each side to the photos.
-          data-outer={column < 3 || column >= COLUMNS - 3}
           style={getBoxStyle(index, column)}
         />
       ))}
-      <PhotoWindow side="left" photos={PHOTOS} start={0} />
-      <PhotoWindow
-        side="right"
-        photos={PHOTOS}
-        start={Math.ceil(PHOTOS.length / 2)}
-      />
+      <PhotoWindow side="left" photos={[2, 4]} />
+      <PhotoWindow side="right" photos={[8, 12]} />
     </div>
   );
 }

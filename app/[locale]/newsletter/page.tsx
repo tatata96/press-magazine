@@ -26,16 +26,16 @@ export default async function NewsletterPage() {
     <main className={styles.main}>
       <div className={styles.poster}>
         <h1 className={styles.lead}>{t("lead")}</h1>
+        <div className={styles.signupColumn}>
+          <section className={styles.signup} aria-label={t("signupTitle")}>
+            <NewsletterForm countries={getCountryOptions(locale)} />
+          </section>
+        </div>
         <NewsletterArt />
         <p className={`${styles.free} type-mono`}>
           <span className={styles.squares} aria-hidden="true" />
           {t("free")}
         </p>
-      </div>
-      <div className={styles.signupColumn}>
-        <section className={styles.signup} aria-label={t("signupTitle")}>
-          <NewsletterForm countries={getCountryOptions(locale)} />
-        </section>
       </div>
     </main>
   );

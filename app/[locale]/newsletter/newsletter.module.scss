@@ -1,48 +1,45 @@
-// A type-led magazine cover with the signup form. Narrow screens are a single column. Wide
-// screens centre the heading and form as one card, with the art across the full width behind
-// it and the small print along the foot.
+// A type-led magazine cover with the signup form. The heading and form are one centred card,
+// with the art across the full width behind it and the small print along the foot.
 .main {
   --header-height: 52px;
   display: grid;
   flex: 1 0 auto;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px) minmax(0, 1fr);
+  // Equal space above and below the card centres it. The art always shows around it.
+  grid-template-rows: minmax(40px, 1fr) auto auto minmax(40px, 1fr) auto;
+  align-items: center;
   // Fills the first screen below the header.
   min-height: calc(100svh - var(--header-height));
-  gap: 40px;
-  padding: 16px 16px 64px;
+  column-gap: 16px;
+  padding: 16px 16px 24px;
 
   @media (min-width: 768px) {
     --header-height: 64px;
   }
 
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 480px) minmax(0, 1fr);
-    // Equal space above and below the card centres it.
     grid-template-rows: 1fr auto auto 1fr auto;
-    align-content: stretch;
-    align-items: center;
-    gap: 0 32px;
+    column-gap: 32px;
     padding: 16px 32px 24px;
   }
 }
 
-// On wide screens its children are laid out on the page grid instead.
+// Its children are laid out on the page grid.
 .poster {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-
-  @media (min-width: 1024px) {
-    display: contents;
-  }
+  display: contents;
 }
 
-// The page's heading. On wide screens it is the top of the form's card.
+// The page's heading, and the top of the form's card.
 .lead {
+  z-index: 2;
+  grid-area: 2 / 2;
   margin: 0;
+  padding: 24px 22px 8px;
+  border: 2px solid var(--foreground);
+  border-bottom: 0;
+  background: var(--background);
   font-family: var(--font-family-crit);
-  font-size: clamp(20px, 6cqi, 32px);
+  font-size: 22px;
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -50,27 +47,18 @@
   text-wrap: balance;
 
   @media (min-width: 1024px) {
-    z-index: 2;
-    grid-area: 2 / 2;
-    padding: 32px 22px 8px;
-    border: 2px solid var(--foreground);
-    border-bottom: 0;
-    background: var(--background);
+    padding-top: 32px;
     font-size: 24px;
   }
 }
 
 .free {
   display: flex;
+  grid-area: 5 / 1 / auto / -1;
   align-items: center;
   gap: 16px;
-  margin: auto 0 0;
+  margin: 0;
   text-transform: uppercase;
-
-  @media (min-width: 1024px) {
-    grid-area: 5 / 1;
-    margin: 0;
-  }
 }
 
 // Two squares touching at a corner.
@@ -83,14 +71,8 @@
 }
 
 .signupColumn {
-  width: 100%;
-  max-width: 480px;
-
-  @media (min-width: 1024px) {
-    z-index: 2;
-    grid-area: 3 / 2;
-    max-width: none;
-  }
+  z-index: 2;
+  grid-area: 3 / 2;
 }
 
 // White, so it stands clear of the boxes passing behind it.
@@ -99,28 +81,20 @@
   flex-direction: column;
   padding: 22px;
   border: 2px solid var(--foreground);
+  border-top: 0;
   background: var(--background);
-
-  @media (min-width: 1024px) {
-    border-top: 0;
-  }
 }
 
-// The art, between the heading and the foot of the cover.
+// The art, behind the card.
 .art {
   position: relative;
   display: grid;
+  grid-area: 1 / 1 / 5 / -1;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr);
-  min-height: 360px;
+  align-self: stretch;
+  min-height: 160px;
   overflow: hidden;
-
-  // Wide screens put it behind the card.
-  @media (min-width: 1024px) {
-    grid-area: 1 / 1 / 5 / -1;
-    align-self: stretch;
-    min-height: 160px;
-  }
 }
 
 .box {
@@ -129,12 +103,6 @@
   bottom: var(--bottom);
   min-height: 4%;
   background: var(--foreground);
-
-  @media (max-width: 1023px) {
-    &[data-outer="true"] {
-      display: none;
-    }
-  }
 }
 
 // Each photo has two columns, or three on narrow screens where columns are narrow.
@@ -161,29 +129,25 @@
   }
 }
 
-// The photos are 2400 × 3272 and keep that shape, so nothing is cropped while they are open.
-// --at places the photo between the top (0) and bottom (1) of the room there is.
-.view,
-.preload {
+// The photos are 2400 × 3272 and keep that shape; their top and bottom edges clip them.
+.view {
   --width: min(90cqi, 66cqb * 2400 / 3272);
   --height: calc(var(--width) * 3272 / 2400);
   position: absolute;
-  top: calc(4cqb + (92cqb - var(--height)) * var(--at, 0.5));
+  top: calc(4cqb + (92cqb - var(--height)) * var(--at));
   left: calc((100cqi - var(--width)) / 2);
   width: var(--width);
   height: var(--height);
+  background: var(--foreground);
 }
 
-.preload {
+// The second photo waits its turn; with neither showing, the shape is black.
+.view img:last-child {
   visibility: hidden;
 }
 
 // The art's movement, skipped for people who prefer reduced motion.
 @media (prefers-reduced-motion: no-preference) {
-  .main {
-    --photo-turn: 9s;
-  }
-
   // The two edges move on different clocks, so a box changes shape without travelling.
   .box {
     animation:
@@ -191,59 +155,59 @@
       stretch-bottom var(--bottom-time) ease-in-out infinite alternate;
   }
 
+  // Closes completely and reopens; the content changes while it is shut.
   .view {
-    animation: open-close var(--photo-turn) ease-in-out backwards;
-
-    // The first photos are already open when the page loads, so their turn only closes.
-    &[data-first="true"] {
-      animation: close var(--first-turn, calc(var(--photo-turn) * 0.4))
-        ease-in-out;
-      }
+    animation: close-shape var(--clip-time) ease-in-out infinite alternate;
   }
 
-  // The right photo takes its own time, so the two do not move together.
+  // One round is four openings, each twice --clip-time long.
+  .view img:first-child {
+    animation: show-first calc(var(--clip-time) * 8) step-end infinite;
+  }
+
+  .view img:last-child {
+    animation: show-second calc(var(--clip-time) * 8) step-end infinite;
+  }
+
+  .window[data-side="left"] .view {
+    --clip-time: 6s;
+  }
+
   .window[data-side="right"] .view {
-    --first-turn: calc(var(--photo-turn) * 0.55);
-
-    &:not([data-first="true"]) {
-      animation-duration: calc(var(--photo-turn) * 1.33);
-    }
+    --clip-time: 7.2s;
   }
 }
 
-// Opens from one edge and closes towards an edge, not necessarily the same one.
-@keyframes open-close {
-  0%,
-  8% {
-    clip-path: inset(
-      calc(var(--open-from) * 100%) 0 calc((1 - var(--open-from)) * 100%)
-    );
+@keyframes close-shape {
+  from {
+    clip-path: inset(0 0);
   }
 
-  30%,
-  76% {
-    clip-path: inset(0 0 0);
-  }
-
-  96%,
-  100% {
-    clip-path: inset(
-      calc(var(--shut-to) * 100%) 0 calc((1 - var(--shut-to)) * 100%)
-    );
+  to {
+    clip-path: inset(50% 0);
   }
 }
 
-// A first turn: held open for a moment, then closed towards an edge.
-@keyframes close {
+// The changes fall at 1/8, 3/8, 5/8 and 7/8 of a round, when the shape is shut.
+@keyframes show-first {
   0%,
-  20% {
-    clip-path: inset(0 0 0);
+  87.5% {
+    visibility: visible;
   }
 
-  100% {
-    clip-path: inset(
-      calc(var(--shut-to) * 100%) 0 calc((1 - var(--shut-to)) * 100%)
-    );
+  12.5% {
+    visibility: hidden;
+  }
+}
+
+@keyframes show-second {
+  0%,
+  62.5% {
+    visibility: hidden;
+  }
+
+  37.5% {
+    visibility: visible;
   }
 }
 
@@ -263,14 +227,10 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 24px;
   width: 100%;
   max-width: 480px;
   text-align: left;
-
-  @media (min-width: 1024px) {
-    gap: 24px;
-  }
 }
 
 .row {
@@ -297,11 +257,7 @@
 
 // An empty live region still takes a flex gap; cancel it.
 .status:empty {
-  margin-top: -40px;
-
-  @media (min-width: 1024px) {
-    margin-top: -24px;
-  }
+  margin-top: -24px;
 }
 
 .confirmation {
@@ -339,11 +295,6 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px 24px;
-  margin-top: 25px;
-
-  @media (min-width: 1024px) {
-    margin-top: 0;
-  }
 }
 
 .submitRow .notice {
