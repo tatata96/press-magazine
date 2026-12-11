@@ -191,10 +191,17 @@
     "signIn": "Giriş yap"
   },
   "NewsletterPage": {
-    "heading": "Mektup",
     "lead": "Sayılar arasında haberdar kal.",
-    "body": "Özenle seçilmiş içerikler, haftalık bültenimizle gelen kutunda.",
     "signupTitle": "Bültenimize kaydol",
+    "free": "Ücretsiz",
+    "topics": {
+      "culture": "Kültür",
+      "art": "Sanat",
+      "photography": "Fotoğraf",
+      "music": "Müzik",
+      "fashion": "Moda",
+      "city": "Şehir"
+    },
     "metaTitle": "Bülten",
     "metaDescription": "Özenle seçilmiş içerikler, haftalık bültenimizle gelen kutunda."
   },
