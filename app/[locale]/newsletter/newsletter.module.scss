@@ -1,3 +1,131 @@
+.main {
+  // Approximate header height (logo + padding + rules), so the stage fills the
+  // first screen and the footer sits just below the fold.
+  --header-height: 66px;
+  position: relative;
+  flex: none;
+  // Pulled up under the (transparent, sticky) header so the images run behind
+  // it instead of stopping at its bottom edge.
+  margin-top: calc(-1 * var(--header-height));
+  // The footer starts with a 48px gap of plain background above its rule. The
+  // page is 48px taller and pulled down over that gap, so the images run to the
+  // bottom of the first screen and on to the rule, with no white band between.
+  margin-bottom: -48px;
+  min-height: calc(100svh + 48px);
+  display: flex;
+  overflow: hidden;
+
+  @media (min-width: 768px) {
+    --header-height: 78px;
+  }
+}
+
+// Collage of tilted, overlapping photos bleeding off every edge, with the form
+// clear in the middle. With motion allowed they slide in horizontally from the nearest side.
+.images {
+  position: absolute;
+  // Starts below the header so no image is clipped by its bottom edge.
+  inset: var(--header-height) 0 0;
+  pointer-events: none;
+}
+
+.image {
+  position: absolute;
+  // Phones use the --phone-* layout: three large, overlapping photos above the
+  // form and three below, like the design. See COLLAGE_IMAGES in page.tsx.
+  left: var(--phone-left);
+  top: var(--phone-top);
+  width: calc(var(--phone-width) * 1%);
+  height: auto;
+  --rotate-current: var(--phone-rotate);
+  --slide-from-x: var(--phone-from-x);
+  transform: rotate(var(--rotate-current));
+
+  @media (min-width: 900px) {
+    left: var(--left);
+    top: var(--top);
+    width: calc(var(--width) * 1%);
+    --rotate-current: var(--rotate);
+    --slide-from-x: var(--from-x);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    // Each image starts a little after the previous one; the delay is capped so
+    // a long collage doesn't keep the last images waiting.
+    animation: slide-in 2.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: min(calc(var(--index) * 0.15s), 1.5s);
+  }
+}
+
+// Hidden on phones; see getImageLayoutClass in page.tsx.
+.desktopOnly {
+  display: none;
+
+  @media (min-width: 900px) {
+    display: block;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(var(--slide-from-x))
+      rotate(calc(var(--rotate-current) + var(--spin-in))) scale(0.85);
+  }
+}
+
+// Thank-you bow: when the confirmation replaces the form, every photo turns a
+// few degrees once, further in the direction it already tilts, and stays there. The page is a server component,
+// so the images react through :has() instead of state.
+@media (prefers-reduced-motion: no-preference) {
+  .main:has(.confirmation) .image {
+    animation: bow 1.2s ease-out both;
+    animation-delay: calc(var(--index) * 0.05s);
+  }
+}
+
+@keyframes bow {
+  from {
+    transform: rotate(var(--rotate-current));
+  }
+
+  to {
+    transform: rotate(
+      calc(var(--rotate-current) + var(--bow-direction) * 8deg)
+    );
+  }
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+  // Top padding clears the header so the form stays centred in the visible area.
+  padding: calc(32px + var(--header-height)) 16px calc(32px + 48px);
+  text-align: center;
+  // On phones, lift the form 10% of the screen above centre so there is less
+  // empty space under the header. A transform, so the page height is unchanged.
+  transform: translateY(-10svh);
+
+  @media (min-width: 900px) {
+    // A gentler lift than on phones: the form is centred in a stage that also
+    // covers the footer gap, so it otherwise sits low under the header.
+    transform: translateY(-6svh);
+  }
+}
+
+.lead {
+  margin: 0;
+  background: var(--background);
+  font-family: var(--font-family-mono);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+}
+
 // Underlined fields spanning the centre, each on a white background.
 .form {
   display: flex;
