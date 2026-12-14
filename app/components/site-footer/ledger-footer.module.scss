@@ -1,0 +1,169 @@
+.footer {
+  // Pushes the footer to the bottom when the page content is short.
+  margin-top: auto;
+  // Positioned, so the footer paints over the page above it (the home page's
+  // photos are positioned and would otherwise overlap it).
+  position: relative;
+}
+
+// The colours read --ledger-* variables, set only by the development-only
+// LedgerTweaks panel to invert them; the fallbacks are the real design.
+.page {
+  --logo-size: var(--logo-width, 132px);
+  padding: 48px 16px 0;
+  background: var(--ledger-bg, var(--background));
+  color: var(--ledger-fg, var(--foreground));
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: var(--row-spacing, 54px) 0;
+  border-top: var(--rule-width) solid var(--ledger-rule, var(--border-subtle));
+
+  @media (min-width: 900px) {
+    grid-template-columns: 1fr 5fr;
+    gap: 16px;
+  }
+}
+
+.label {
+  margin: 0;
+  color: var(--ledger-muted, var(--field-label));
+  font-weight: inherit;
+  text-transform: uppercase;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px 16px;
+
+  p,
+  address {
+    margin: 0;
+  }
+
+  @media (min-width: 560px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.address {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+
+  // Two columns wide, so "Bade Sokak No. 1 Etiler, Beşiktaş" stays on one line
+  // and the address is four lines, not five.
+  @media (min-width: 560px) {
+    grid-column: span 2;
+  }
+}
+
+// Credits flow as one line of role-over-name pairs.
+.team {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    // Names share a baseline even when a role wraps to two lines.
+    justify-content: space-between;
+    gap: 6px;
+  }
+}
+
+.role {
+  color: var(--ledger-muted, var(--field-label));
+  text-transform: uppercase;
+}
+
+.name {
+  font-family: var(--font-family-body);
+  font-size: var(--team-name-size, 22px);
+  font-weight: var(--font-weight-regular);
+}
+
+.wordmark {
+  display: var(--extra-row-display, flex);
+  justify-content: var(--logo-justify, center);
+  // --logo-*, --team-name-size and --row-spacing are set by the
+  // development-only LedgerTweaks panel; the fallbacks are the real design.
+  padding: 32px 0;
+  border-top: var(--rule-width) solid var(--ledger-rule, var(--border-subtle));
+}
+
+.wordmarkLogo {
+  display: var(--logo-wordmark-display, none);
+  width: var(--logo-size);
+  height: auto;
+  filter: var(--logo-filter, none);
+}
+
+.contactLogo {
+  display: var(--contact-logo-display, none);
+  justify-content: var(--contact-logo-justify, flex-start);
+  // Keeps a large logo inside its column, clear of the page margin.
+  min-width: 0;
+
+  img {
+    max-width: 100%;
+  }
+
+  // Starts on the fourth column's left edge, in line with "Instagram" in the
+  // About row above.
+  @media (min-width: 900px) {
+    grid-column: 4;
+  }
+}
+
+.emblem {
+  display: var(--logo-emblem-display, block);
+  width: calc(var(--logo-size) * 0.5);
+  height: auto;
+  filter: var(--logo-filter, none);
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 14px 0;
+  border-top: var(--rule-width) solid var(--ledger-rule, var(--border-subtle));
+  color: var(--ledger-muted, var(--field-label));
+  text-transform: uppercase;
+}
+
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+}

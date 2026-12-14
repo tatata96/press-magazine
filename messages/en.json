@@ -48,7 +48,11 @@
     "location": "Istanbul / Worldwide",
     "privacy": "privacy",
     "shippingAndReturns": "shipping & returns",
-    "address": ["September", "Bade Sokak No. 1 Etiler, Beşiktaş", "İstanbul", "Türkiye"]
+    "address": ["September", "Bade Sokak No. 1 Etiler, Beşiktaş", "İstanbul", "Türkiye"],
+    "tagline": "Culture, Art, Fashion",
+    "sectionAbout": "About",
+    "sectionTeam": "Team",
+    "sectionContact": "Contact"
   },
   "PrivacyPage": {
     "title": "Privacy Policy",
