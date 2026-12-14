@@ -16,6 +16,7 @@ export default async function AboutMap() {
         startsInView
         widthShare={0.75}
         heightShare={0.85}
+        currentPage="about"
       >
         <MapHeadline
           as="p"

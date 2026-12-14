@@ -1,0 +1,99 @@
+// The large wordmark stands in for the header's logo.
+:global(body):has(> .page:not([style*="display: none"]))
+  > :global(header)
+  a:has(> img) {
+  visibility: hidden;
+}
+
+// Holds the first screen while the cover closes (CoverShutter).
+.track {
+  --header-height: 52px;
+  // The first screen, below the header.
+  --screen: calc(100svh - var(--header-height));
+
+  align-self: stretch;
+
+  @media (min-width: 768px) {
+    --header-height: 64px;
+  }
+
+  // Until CoverShutter has measured the cover.
+  @media (prefers-reduced-motion: no-preference) {
+    height: calc(var(--screen) * 1.5);
+  }
+}
+
+.hero {
+  // The logo file is 1223 x 513. Both pieces are limited by the screen's height too.
+  --wordmark-width: min(100vw - 16px, 1176px, 96svh);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--screen);
+  // The wordmark is set low on the screen, which also gives it further to travel into
+  // the header.
+  padding: 8svh 8px 48px;
+
+  @media (prefers-reduced-motion: no-preference) {
+    position: sticky;
+    top: var(--header-height);
+  }
+}
+
+.wordmark {
+  width: var(--wordmark-width);
+}
+
+// Starts about two thirds of the way down the wordmark.
+.cover {
+  // Fits short phone screens, so all of the cover can be seen closing.
+  --cover-max-inline: min(66vw, 36svh);
+  // How much of the cover has closed, from 0 to 1.
+  --closed: 0;
+
+  position: relative;
+  margin-top: calc(var(--wordmark-width) * 513 / 1223 * -0.32);
+}
+
+// The bottom edge rises to the top. The allowance on the other sides keeps the outline,
+// which straddles the edge.
+.window {
+  clip-path: inset(-24px -24px calc(var(--closed) * 100%));
+}
+
+// The rising edge, so the box stays a box as it closes.
+.cover::after {
+  position: absolute;
+  z-index: 1;
+  right: -1px;
+  bottom: calc(var(--closed) * 100% - 1px);
+  left: -1px;
+  height: 2px;
+  background: var(--foreground);
+  content: "";
+}
+
+// The metallic envelope the magazine is posted in. The screen's height limits it so the
+// whole cover can be seen.
+.coverImage {
+  display: block;
+  width: min(var(--cover-max-inline), 480px);
+  height: auto;
+  // The outline the closing edge sits on.
+  outline: 1px solid var(--foreground);
+}
+
+// Under the wordmark, which is there from the start, the cover arrives in a hard cut, once.
+@media (prefers-reduced-motion: no-preference) {
+  .cover {
+    animation: stamp 1ms step-end 300ms backwards;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+  }
+}

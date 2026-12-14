@@ -77,6 +77,8 @@ export default async function AboutPage() {
         </section>
       </AboutStage>
 
+      <AboutMap />
+
       <section className={styles.section} aria-labelledby="how-heading">
         <div className={styles.column}>
           <h2 id="how-heading" className={styles.heading}>
@@ -95,8 +97,6 @@ export default async function AboutPage() {
           ))}
         </div>
       </section>
-
-      <AboutMap />
 
       <section className={styles.section} aria-labelledby="why-heading">
         <div className={styles.column}>

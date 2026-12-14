@@ -60,6 +60,8 @@ type PhotoMapProps = {
   widthShare?: number;
   // The map's height on wider screens, as a multiple of one screen.
   heightShare?: number;
+  // The page the map is shown on, which it does not link to.
+  currentPage?: PageId;
   children: ReactNode;
 };
 
@@ -82,7 +84,7 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-function getPinClassName(node: MapNode) {
+function getPinClassName(node: MapNode, currentPage?: PageId) {
   if (node.kind === "note") {
     return styles.notePin;
   }
@@ -91,7 +93,9 @@ function getPinClassName(node: MapNode) {
     return node.isHome ? styles.heartPin : styles.cityPin;
   }
 
-  return node.page ? styles.linkPin : styles.picturePin;
+  return node.page && node.page !== currentPage
+    ? styles.linkPin
+    : styles.picturePin;
 }
 
 // A heart drawn on a grid of seven by six pixels.
@@ -142,6 +146,7 @@ export default function PhotoMap({
   startsInView = false,
   widthShare = 1,
   heightShare = 1,
+  currentPage,
   children,
 }: PhotoMapProps) {
   // How far each dragged node is from its starting place, in percent of the map.
@@ -329,7 +334,7 @@ export default function PhotoMap({
     ].join(" ");
     const picture = renderArt(node.art);
 
-    if (!node.page) {
+    if (!node.page || node.page === currentPage) {
       return (
         <div className={className} {...dragHandlers}>
           {picture}
@@ -393,7 +398,7 @@ export default function PhotoMap({
           style={getNodeStyle(node, offsets[node.id] ?? START, sequences)}
         >
           <span
-            className={`${styles.pin} ${getPinClassName(node)}`}
+            className={`${styles.pin} ${getPinClassName(node, currentPage)}`}
             aria-hidden="true"
           >
             {node.kind === "city" && node.isHome && <PixelHeart />}

@@ -16,11 +16,85 @@ const SPEED_WINDOW_MS = 100;
 const MIN_FLICK_SPEED = 0.2;
 const MAX_FLICK_SPEED = 3;
 
-// Moves the lane's looping groups along as the visitor scrolls or swipes anywhere on the
-// page: down or left goes forward, up or right goes back. A flick carries on after the
-// finger lifts, until it eases out or the screen is touched again. The page scrolls as
-// usual. A paused loop moves too and stays paused. Does nothing before the loop starts, or
-// without one (reduced motion).
+// Shifts each group's own CSS animation, so the loop carries on from the new position.
+function moveLoop(lane: HTMLElement, pixels: number) {
+  for (const group of lane.querySelectorAll<HTMLElement>("[data-loop]")) {
+    for (const animation of group.getAnimations()) {
+      const timing = animation.effect?.getComputedTiming();
+      const time = Number(animation.currentTime);
+      const delay = Number(timing?.delay);
+      const duration = Number(timing?.duration);
+
+      if (!(duration > 0) || !(time >= delay)) {
+        continue;
+      }
+      const shifted = time - delay + (pixels / group.offsetWidth) * duration;
+
+      // Wrapped into one round, so going back never lands before the start.
+      animation.currentTime =
+        delay + (((shifted % duration) + duration) % duration);
+    }
+  }
+}
+
+// Moves the loop towards where it has been pushed over a few frames, so input that arrives
+// in jumps still looks continuous.
+export function createLoopGlide(lane: HTMLElement) {
+  let remainingPixels = 0;
+  let frame = 0;
+  let previousFrameTime = 0;
+  let settleMs = SETTLE_MS;
+  // ScrollHold's mark: the loop stands still until its content is held in place.
+  const isWaiting = () => lane.closest('[data-hold="waiting"]') !== null;
+
+  const step = (frameTime: number) => {
+    // Also ends a flick still coasting when the page scrolls back above the hold.
+    if (isWaiting()) {
+      stop();
+      return;
+    }
+    // A frame's time can be slightly before the push that asked for it.
+    const elapsed = Math.max(frameTime - previousFrameTime, 0);
+    const share = 1 - Math.exp(-elapsed / settleMs);
+    const pixels =
+      Math.abs(remainingPixels) < 0.5
+        ? remainingPixels
+        : remainingPixels * share;
+
+    previousFrameTime = frameTime;
+    remainingPixels -= pixels;
+    moveLoop(lane, pixels);
+    frame = remainingPixels === 0 ? 0 : requestAnimationFrame(step);
+  };
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    remainingPixels = 0;
+  }
+
+  const push = (pixels: number, nextSettleMs = SETTLE_MS) => {
+    if (isWaiting()) {
+      return;
+    }
+    settleMs = nextSettleMs;
+    remainingPixels += pixels;
+
+    if (frame === 0 && remainingPixels !== 0) {
+      previousFrameTime = performance.now();
+      frame = requestAnimationFrame(step);
+    }
+  };
+
+  return {push, stop};
+}
+
+// Moves the lane's looping groups along as the visitor swipes or scrolls sideways on the
+// lane itself: left goes forward, right goes back. A flick carries on after the finger
+// lifts, until it eases out or the lane is touched again. Up and down movement, and
+// anything outside the lane, only scrolls the page. A paused loop moves too and stays
+// paused. Does nothing before the loop starts, without one (reduced motion), or while
+// ScrollHold is waiting to hold it.
 export function useScrollPush(laneRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const lane = laneRef.current;
@@ -28,92 +102,45 @@ export function useScrollPush(laneRef: RefObject<HTMLElement | null>) {
     if (!lane) {
       return;
     }
-    let remainingPixels = 0;
-    let frame = 0;
-    let previousFrameTime = 0;
-    let settleMs = SETTLE_MS;
+    const glide = createLoopGlide(lane);
     let touchPoint: {x: number; y: number} | null = null;
+    // Settled by a touch's first movement, so a page scroll that wanders sideways never
+    // moves the loop.
+    let isSidewaysTouch: boolean | null = null;
     // How far the current touch has pushed the loop, over time.
     let touchTrail: {time: number; travelled: number}[] = [];
 
-    // Shifts each group's own CSS animation, so the loop carries on from the new position.
-    const moveLoop = (pixels: number) => {
-      for (const group of lane.querySelectorAll<HTMLElement>("[data-loop]")) {
-        for (const animation of group.getAnimations()) {
-          const timing = animation.effect?.getComputedTiming();
-          const time = Number(animation.currentTime);
-          const delay = Number(timing?.delay);
-          const duration = Number(timing?.duration);
-
-          if (!(duration > 0) || !(time >= delay)) {
-            continue;
-          }
-          const shifted = time - delay + (pixels / group.offsetWidth) * duration;
-
-          // Wrapped into one round, so going back never lands before the start.
-          animation.currentTime =
-            delay + (((shifted % duration) + duration) % duration);
-        }
-      }
-    };
-
-    const glide = (frameTime: number) => {
-      const share = 1 - Math.exp((previousFrameTime - frameTime) / settleMs);
-      const step =
-        Math.abs(remainingPixels) < 0.5
-          ? remainingPixels
-          : remainingPixels * share;
-
-      previousFrameTime = frameTime;
-      remainingPixels -= step;
-      moveLoop(step);
-      frame = remainingPixels === 0 ? 0 : requestAnimationFrame(glide);
-    };
-
-    const push = (pixels: number, nextSettleMs = SETTLE_MS) => {
-      settleMs = nextSettleMs;
-      remainingPixels += pixels * PUSH_STRENGTH;
-
-      if (frame === 0 && remainingPixels !== 0) {
-        previousFrameTime = performance.now();
-        frame = requestAnimationFrame(glide);
-      }
-    };
+    const push = (pixels: number, settleMs?: number) =>
+      glide.push(pixels * PUSH_STRENGTH, settleMs);
 
     const onWheel = (event: WheelEvent) => {
       // A pinch on a trackpad arrives as a wheel event with the control key.
       if (event.ctrlKey) {
         return;
       }
-      const isSideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
-      const delta = isSideways ? event.deltaX : event.deltaY;
-
-      // Over the lane a sideways swipe belongs to the photos, not to the browser's
-      // back and forward gesture.
-      if (
-        isSideways &&
-        event.target instanceof Node &&
-        lane.contains(event.target)
-      ) {
-        event.preventDefault();
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
+        return;
       }
+      // The swipe belongs to the photos, not to the browser's back and forward gesture.
+      event.preventDefault();
       push(
         event.deltaMode === WheelEvent.DOM_DELTA_LINE
-          ? delta * PIXELS_PER_LINE
-          : delta,
+          ? event.deltaX * PIXELS_PER_LINE
+          : event.deltaX,
       );
     };
 
     const onTouchStart = (event: TouchEvent) => {
       const [touch] = event.touches;
 
-      // A finger on the screen stops the loop, as it stops a scrolling page.
-      remainingPixels = 0;
+      // A finger on the lane stops the loop, as it stops a scrolling page.
+      glide.stop();
       touchPoint =
         event.touches.length === 1
           ? {x: touch.clientX, y: touch.clientY}
           : null;
       touchTrail = [{time: event.timeStamp, travelled: 0}];
+      isSidewaysTouch = null;
     };
 
     const onTouchMove = (event: TouchEvent) => {
@@ -125,12 +152,16 @@ export function useScrollPush(laneRef: RefObject<HTMLElement | null>) {
       const backX = touchPoint.x - touch.clientX;
       const backY = touchPoint.y - touch.clientY;
 
-      const pixels = Math.abs(backX) > Math.abs(backY) ? backX : backY;
-      const travelled = (touchTrail.at(-1)?.travelled ?? 0) + pixels;
+      isSidewaysTouch ??= Math.abs(backX) > Math.abs(backY);
+
+      if (!isSidewaysTouch) {
+        return;
+      }
+      const travelled = (touchTrail.at(-1)?.travelled ?? 0) + backX;
 
       touchPoint = {x: touch.clientX, y: touch.clientY};
       touchTrail.push({time: event.timeStamp, travelled});
-      push(pixels);
+      push(backX);
     };
 
     const onTouchEnd = (event: TouchEvent) => {
@@ -160,17 +191,17 @@ export function useScrollPush(laneRef: RefObject<HTMLElement | null>) {
       push(cappedSpeed * MOMENTUM_MS, MOMENTUM_MS);
     };
 
-    window.addEventListener("wheel", onWheel, {passive: false});
-    window.addEventListener("touchstart", onTouchStart, {passive: true});
-    window.addEventListener("touchmove", onTouchMove, {passive: true});
-    window.addEventListener("touchend", onTouchEnd, {passive: true});
+    lane.addEventListener("wheel", onWheel, {passive: false});
+    lane.addEventListener("touchstart", onTouchStart, {passive: true});
+    lane.addEventListener("touchmove", onTouchMove, {passive: true});
+    lane.addEventListener("touchend", onTouchEnd, {passive: true});
 
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
+      glide.stop();
+      lane.removeEventListener("wheel", onWheel);
+      lane.removeEventListener("touchstart", onTouchStart);
+      lane.removeEventListener("touchmove", onTouchMove);
+      lane.removeEventListener("touchend", onTouchEnd);
     };
   }, [laneRef]);
 }
