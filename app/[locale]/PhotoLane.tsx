@@ -27,7 +27,8 @@ type PhotoLaneProps = {
 };
 
 // A row of photos and the release note that moves from right to left in a loop, and
-// along with the visitor's scrolling. With a reduced-motion preference it stands still.
+// along with the visitor's sideways swipes on it. With a reduced-motion preference it
+// stands still.
 export default function PhotoLane({
   releaseNote,
   pauseLabel,
