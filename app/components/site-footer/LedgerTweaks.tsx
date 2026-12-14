@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import CopyConfigButton from "./CopyConfigButton";
 import styles from "./footer-tweaks.module.scss";
 
 const alignLabels = {
@@ -195,6 +196,11 @@ export default function LedgerTweaks({ children }: LedgerTweaksProps) {
                 </span>
               </label>
             ))}
+            <CopyConfigButton
+              source="Ledger footer controls"
+              values={values}
+              className={styles.button}
+            />
             <button
               type="button"
               className={styles.button}
