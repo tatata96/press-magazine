@@ -95,38 +95,6 @@
   }
 }
 
-// In the bottom right corner of the opening screen. Only needed while the photos move.
-.pause {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  display: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--foreground);
-  background: var(--background);
-  color: var(--foreground);
-  cursor: pointer;
-
-  svg {
-    width: 12px;
-    height: 12px;
-    fill: currentColor;
-  }
-
-  @media (min-width: 768px) {
-    right: 32px;
-    bottom: 32px;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--foreground);
-    outline-offset: 3px;
-  }
-}
-
 // The loop runs edge to edge in a single line. Each group is at least as wide as the screen
 // and moves left by its own width, so the second one ends where the first began.
 @media (prefers-reduced-motion: no-preference) {
@@ -199,13 +167,8 @@
     animation-delay: 0s;
   }
 
-  :global([data-hold="waiting"]) .group,
-  .lane[data-paused="true"] .group {
+  :global([data-hold="waiting"]) .group {
     animation-play-state: paused;
-  }
-
-  .pause {
-    display: grid;
   }
 
   .image,
