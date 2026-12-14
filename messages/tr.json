@@ -222,12 +222,10 @@
   "LegalDocuments": {
     "close": "Kapat",
     "distanceSalesAgreement": {
-      "title": "Mesafeli Satış Sözleşmesi",
-      "metaDescription": "Press satın alımları için Mesafeli Satış Sözleşmesi."
+      "title": "Mesafeli Satış Sözleşmesi"
     },
     "preInformation": {
-      "title": "Ön Bilgilendirme Formu",
-      "metaDescription": "Press satın alımları için Ön Bilgilendirme Formu."
+      "title": "Ön Bilgilendirme Formu"
     }
   },
   "BuyerDetails": {

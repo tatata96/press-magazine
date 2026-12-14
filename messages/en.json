@@ -222,12 +222,10 @@
   "LegalDocuments": {
     "close": "Close",
     "distanceSalesAgreement": {
-      "title": "Distance Sales Agreement",
-      "metaDescription": "The Distance Sales Agreement for Press purchases."
+      "title": "Distance Sales Agreement"
     },
     "preInformation": {
-      "title": "Pre-Information Form",
-      "metaDescription": "The Pre-Information Form for Press purchases."
+      "title": "Pre-Information Form"
     }
   },
   "BuyerDetails": {
