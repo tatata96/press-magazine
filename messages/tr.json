@@ -39,9 +39,7 @@
   },
   "HomePage": {
     "releaseNote": "1. Sayı — Aralık 2026’da",
-    "coverPlaceholder": "Kapak yakında",
-    "pausePhotos": "Hareketli fotoğrafları duraklat",
-    "playPhotos": "Hareketli fotoğrafları oynat"
+    "coverPlaceholder": "Kapak yakında"
   },
   "SiteFooter": {
     "byline": "<link>September</link>'dan bir dergi",
@@ -49,7 +47,11 @@
     "location": "İstanbul / Dünya",
     "privacy": "gizlilik",
     "shippingAndReturns": "teslimat ve iade",
-    "address": ["September", "Bade Sokak No. 1 Etiler, Beşiktaş", "İstanbul", "Türkiye"]
+    "address": ["September", "Bade Sokak No. 1 Etiler, Beşiktaş", "İstanbul", "Türkiye"],
+    "tagline": "Culture, Art, Fashion",
+    "sectionAbout": "Hakkında",
+    "sectionTeam": "Ekip",
+    "sectionContact": "İletişim"
   },
   "PrivacyPage": {
     "title": "Gizlilik Politikası",
@@ -220,12 +222,10 @@
   "LegalDocuments": {
     "close": "Kapat",
     "distanceSalesAgreement": {
-      "title": "Mesafeli Satış Sözleşmesi",
-      "metaDescription": "Press satın alımları için Mesafeli Satış Sözleşmesi."
+      "title": "Mesafeli Satış Sözleşmesi"
     },
     "preInformation": {
-      "title": "Ön Bilgilendirme Formu",
-      "metaDescription": "Press satın alımları için Ön Bilgilendirme Formu."
+      "title": "Ön Bilgilendirme Formu"
     }
   },
   "BuyerDetails": {

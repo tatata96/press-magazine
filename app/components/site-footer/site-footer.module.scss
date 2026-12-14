@@ -1,159 +1,167 @@
 .footer {
-  --wordmark-size: clamp(96px, 28vw, 360px);
-  --top-gap: 48px;
+  --card-bg: #231f20;
+  --card-fg: #fafcfb;
+  --card-muted: #a9a5a6;
+  --card-rule: #4a4647;
   // Pushes the footer to the bottom when the page content is short.
   margin-top: auto;
+  // Positioned, so the footer paints over the page above it (the home page's
+  // photos are positioned and would otherwise overlap it).
   position: relative;
-  // Clips the fixed wordmark to the footer's own box, starting at the rule so
-  // the gap above it stays plain page background.
-  clip-path: inset(var(--top-gap) 0 0);
-  // Room for the wordmark below the columns.
-  padding: var(--top-gap) 16px calc(var(--wordmark-size) * 0.8 + 32px);
   background: var(--background);
 }
 
-// Logotype pinned to the viewport bottom behind the page; the footer's
-// clip-path reveals it as the footer scrolls into view.
-.wordmark {
-  position: fixed;
-  inset: auto 0 16px;
-  z-index: 0;
-  opacity: 0.15;
-  display: flex;
-  justify-content: center;
-  user-select: none;
-  pointer-events: none;
-}
-
-.wordmarkLogo {
-  display: block;
-  height: calc(var(--wordmark-size) * 0.8);
-  width: auto;
-}
-
-.columns {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 1fr;
-  row-gap: 24px;
-  padding-top: 32px;
-  border-top: var(--rule-width) solid var(--border-subtle);
+.card {
+  padding: 20px 20px 24px;
+  background: var(--card-bg);
+  color: var(--card-fg);
 
   @media (min-width: 768px) {
-    grid-template-columns: repeat(3, 1fr);
-    column-gap: 16px;
-    padding-top: 48px;
+    padding: 32px 40px 28px;
   }
 }
 
-.column {
+// The logo files are dark, so they are inverted for the dark block. The round
+// emblem is the default; the review panel can switch to the wordmark.
+.top {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  align-items: flex-start;
+  justify-content: var(--logo-justify, flex-start);
+  --logo-size: var(--logo-width, 130px);
+  min-height: var(--top-height, 128px);
+  border-bottom: var(--rule-width) solid var(--card-rule);
+}
 
-  p {
+.emblem {
+  display: var(--logo-emblem-display, block);
+  width: calc(var(--logo-size) * 0.5);
+  height: auto;
+  filter: var(--logo-filter, invert(1));
+}
+
+.logo {
+  display: var(--logo-wordmark-display, none);
+  width: var(--logo-size);
+  height: auto;
+  filter: var(--logo-filter, invert(1));
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px 16px;
+  padding: 28px 0 32px;
+
+  p,
+  address {
     margin: 0;
   }
 
-  @media (min-width: 768px) {
-    // The middle column starts at the page midpoint, as in the design.
-    &:nth-child(2) {
-      justify-self: center;
+  @media (min-width: 560px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.address {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+}
+
+.team {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px 16px;
+  margin: 0;
+  padding: var(--team-spacing, 24px) 0 0;
+  list-style: none;
+  border-top: var(--rule-width) solid var(--card-rule);
+
+  @media (min-width: 560px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.team li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.role {
+  color: var(--card-muted);
+  text-transform: uppercase;
+}
+
+// Names in Pressed (the title face), as on the About page.
+.name {
+  font-family: var(--font-family-title);
+  font-size: var(--team-name-size, 20px);
+  font-weight: var(--font-weight-regular);
+}
+
+// Space between the team row and the bottom bar.
+.bottom {
+  margin-top: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-top: 14px;
+  border-top: var(--rule-width) solid var(--card-rule);
+  color: var(--card-muted);
+
+  // Wide screens: Instagram at the left, the legal links in the middle and the
+  // location at the right. `.legal` uses display: contents there so its
+  // children become cells of this grid. Narrow screens keep the wrapping row.
+  @media (min-width: 900px) {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+
+    > :last-child {
+      justify-self: end;
     }
   }
 }
 
-// Instagram follows the columns on mobile; on wide screens it sits on the left
-// edge, vertically centered in the footer.
-.social {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  padding-top: 24px;
-
-  @media (min-width: 900px) {
-    position: absolute;
-    inset: 50% auto auto 16px;
-    padding-top: 0;
-    transform: translateY(-50%);
-  }
-}
-
-// Privacy and shipping links are deliberately quiet: small print in the strip
-// under the wordmark. The colour stays readable (above 4.5:1 on white).
 .legal {
-  position: absolute;
-  inset: auto 0 2px;
-  z-index: 1;
   display: flex;
-  justify-content: center;
-  gap: 16px;
-  color: var(--field-label);
-
-  p {
-    margin: 0;
-    font-size: 12px;
-    line-height: 14px;
-  }
-}
-
-// Team credits sit centered under the columns, above the wordmark.
-.team {
-  position: relative;
-  z-index: 1;
-  padding-top: 64px;
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line-height);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 40px;
 
   @media (min-width: 900px) {
-    max-width: 640px;
-    margin: 0 auto;
-    padding-top: 96px;
-    font-size: clamp(18px, 1.6vw, 28px);
+    display: contents;
   }
 }
 
-// Label and email read as one line, so the column is not a flex stack here.
-.inquiries {
-  display: block;
+// Brighter than the muted legal row around it.
+.link.social {
+  color: var(--card-fg);
 }
 
-// Emblem pinned to the viewport's bottom-left corner like the wordmark, so it stays put while
-// the page scrolls; the footer's clip-path reveals it with the rest of the footer.
-.mark {
-  position: fixed;
-  inset: auto auto 16px 16px;
-  z-index: 1;
-  display: block;
-  width: 68px;
-  height: auto;
-}
-
-.address {
-  position: absolute;
-  inset: auto 16px 16px auto;
-  z-index: 1;
+// Privacy and shipping are the same kind of link, so they stay together with a
+// slash; Instagram is a different kind and sits apart from them.
+.legalLinks {
   display: flex;
-  flex-direction: column;
-  font-style: normal;
-  text-align: end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 12px;
 }
 
 .upper {
   text-transform: uppercase;
-}
-
-.location {
-  margin: 0;
-
-  @media (min-width: 768px) {
-    justify-self: end;
-    text-align: end;
-  }
 }
 
 .link {

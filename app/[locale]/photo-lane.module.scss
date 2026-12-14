@@ -29,19 +29,24 @@
   display: none;
 }
 
+// A slot is as wide as its photo, so the gaps are all the same. --size is how much of the
+// full photo width a print takes.
 .slot {
-  flex: 0 1 calc(30% - var(--spacing) / 2);
+  --size: 1;
+
+  flex: 0 1 calc((30% - var(--spacing) / 2) * var(--size));
 
   @media (min-width: 768px) {
-    flex: 1 1 0;
-    min-width: 90px;
+    flex: var(--size) 1 0;
+    min-width: calc(90px * var(--size));
   }
 }
 
-// Shaped like the printed magazine (A4), with the thickness of its pages.
+// Shaped like the photos themselves (all 2400 x 3272), so none is cropped, with the
+// thickness of the magazine's pages.
 .image {
   position: relative;
-  aspect-ratio: 210 / 297;
+  aspect-ratio: 2400 / 3272;
   margin: 0;
   box-shadow:
     1px 1px 0 #ebe8e1,
@@ -62,13 +67,14 @@
   }
 }
 
-// Prints of differing heights standing on one line.
-.slot:nth-of-type(3n + 2) .image {
-  aspect-ratio: 1;
+// Prints of differing sizes standing on one line. They are scaled down whole, so none is
+// cropped. The loop's start on phones counts on these sizes (see --start).
+.slot:nth-of-type(3n + 2) {
+  --size: 0.76;
 }
 
-.slot:nth-of-type(3n) .image {
-  aspect-ratio: 3 / 4;
+.slot:nth-of-type(3n) {
+  --size: 0.9;
 }
 
 // A line of type standing among the photos. On phones without motion it has a line to
@@ -92,38 +98,6 @@
   @media (min-width: 768px) {
     flex: 1 1 0;
     min-width: 90px;
-  }
-}
-
-// In the bottom right corner of the opening screen. Only needed while the photos move.
-.pause {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  display: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--foreground);
-  background: var(--background);
-  color: var(--foreground);
-  cursor: pointer;
-
-  svg {
-    width: 12px;
-    height: 12px;
-    fill: currentColor;
-  }
-
-  @media (min-width: 768px) {
-    right: 32px;
-    bottom: 32px;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--foreground);
-    outline-offset: 3px;
   }
 }
 
@@ -170,6 +144,10 @@
     width: var(--photo-width);
   }
 
+  .slot {
+    width: calc(var(--photo-width) * var(--size));
+  }
+
   // Wide screens fit one set of photos across.
   @media (min-width: 768px) {
     .group {
@@ -184,8 +162,11 @@
   // with the note in the middle of the screen.
   @media (max-width: 767px) {
     .group {
+      // The photos before the note are slots 1 to 3, of which the second and third are
+      // smaller than the rest.
       --start: calc(
-        (var(--before-note) + 0.5) * (var(--photo-width) + var(--spacing)) - 50cqw
+        (var(--before-note) + 0.5) * (var(--photo-width) + var(--spacing)) - 50cqw -
+          var(--photo-width) * (0.24 + 0.1)
       );
 
       animation-name: slide-from-note;
@@ -199,13 +180,8 @@
     animation-delay: 0s;
   }
 
-  :global([data-hold="waiting"]) .group,
-  .lane[data-paused="true"] .group {
+  :global([data-hold="waiting"]) .group {
     animation-play-state: paused;
-  }
-
-  .pause {
-    display: grid;
   }
 
   .image,

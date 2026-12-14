@@ -50,6 +50,11 @@
 .cover {
   // Fits short phone screens, so all of the cover can be seen closing.
   --cover-max-inline: min(66vw, 36svh);
+
+  @media (max-width: 767px) {
+    --cover-max-inline: min(79.2vw, 43.2svh);
+  }
+
   // How much of the cover has closed, from 0 to 1.
   --closed: 0;
 

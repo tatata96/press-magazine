@@ -1,0 +1,206 @@
+// THROWAWAY: layout explorations for the newsletter page, shown with ?v=c.
+// Delete this file and the variant switch in page.tsx once one is chosen.
+
+// Same look as the footer controls: a button that opens a small panel.
+.controls {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 50;
+  color: var(--foreground);
+  text-transform: none;
+}
+
+.controlsBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
+  padding: 16px;
+  border: 1px solid var(--foreground);
+  background: var(--background);
+
+  a {
+    padding: 6px 10px;
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  a[aria-current="page"] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+
+.controlsHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.controlsButton {
+  padding: 6px 12px;
+  border: 1px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.headline {
+  margin: 0;
+}
+
+// Stack: headline, form, and two envelopes peeking in from the edges.
+.stack {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  min-height: 100svh;
+  padding: 96px 16px 32px;
+  text-align: center;
+  overflow: hidden;
+
+  // Phones: the envelopes rise from the bottom edge, below the form rather than
+  // behind it. Leave room for the part that shows (1.04 x width, see below).
+  @media (max-width: 899px) {
+    --envelope-width: min(34vw, 160px);
+    padding: 24px 16px calc(var(--envelope-width) * 1.04 + 24px);
+  }
+}
+
+// One line, sized to fit: about the width of the form on desktop, shrinking with
+// the screen on phones. The extra .stack selector outranks the type-title size.
+.stack .stackHeadline {
+  max-width: 100%;
+  font-size: clamp(20px, 6.5vw, 40px);
+  white-space: nowrap;
+}
+
+// Each envelope rests at the position set by left/right/bottom (translate is
+// reserved for motion), and --ex/--ey say where its entrance starts, as a
+// percentage of its own size.
+.stackEnvelope {
+  position: absolute;
+  z-index: -1;
+  height: auto;
+  pointer-events: none;
+
+  // Desktop: tall, from just under the header, half off the side edge.
+  --w: min(29vw, 54svh);
+  --ey: 0%;
+  top: 12svh;
+  width: var(--w);
+
+  // Phones: low, with about 1.04 x width showing above the bottom edge.
+  @media (max-width: 899px) {
+    --w: var(--envelope-width);
+    --ex: 0%;
+    --ey: 90%;
+    top: auto;
+    bottom: calc(var(--w) * -0.38);
+  }
+}
+
+.fromLeft {
+  --dir: -1;
+  --tilt: 2deg;
+  --ex: -120%;
+  left: calc(var(--w) * -0.5);
+  rotate: calc(var(--dir) * var(--tilt));
+
+  @media (max-width: 899px) {
+    --tilt: 8deg;
+    --ex: 0%;
+    left: 4%;
+  }
+}
+
+.fromRight {
+  --dir: 1;
+  --tilt: 2deg;
+  --ex: 120%;
+  right: calc(var(--w) * -0.5);
+  rotate: calc(var(--dir) * var(--tilt));
+
+  @media (max-width: 899px) {
+    --tilt: 8deg;
+    --ex: 0%;
+    right: 4%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  // 3: slide in smoothly, bob gently (the two out of phase), and lean toward the
+  // cursor as it nears each side edge (desktop, see below).
+  .stack[data-motion="3"] .fromLeft {
+    animation:
+      slide-in 2.4s cubic-bezier(0.16, 1, 0.3, 1) backwards,
+      drift 7s ease-in-out 2.4s infinite alternate;
+  }
+
+  .stack[data-motion="3"] .fromRight {
+    animation:
+      slide-in 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards,
+      drift 6s ease-in-out 2.55s infinite alternate-reverse;
+  }
+
+  // 4: stop motion. Each frame is held (step-end) at a slightly different
+  // position. It plays once and stops; it does not loop.
+  .stack[data-motion="4"] .stackEnvelope {
+    animation: frames 1.8s step-end backwards;
+  }
+
+  .stack[data-motion="4"] .fromRight {
+    animation-delay: 0.2s;
+  }
+
+  @media (min-width: 900px) {
+    .stack:is([data-motion="3"], [data-motion="4"]) .fromLeft {
+      translate: calc(var(--reach-left, 0) * 12%) 0;
+    }
+
+    .stack:is([data-motion="3"], [data-motion="4"]) .fromRight {
+      translate: calc(var(--reach-right, 0) * -12%) 0;
+    }
+
+    .stack[data-motion="3"] .stackEnvelope {
+      transition: translate 0.5s ease-out;
+    }
+
+    .stack[data-motion="4"] .stackEnvelope {
+      transition: translate 0.5s steps(5, end);
+    }
+  }
+}
+
+@keyframes slide-in {
+  from {
+    translate: var(--ex) var(--ey);
+  }
+}
+
+// Seven held frames, closing in on the resting spot; the tilt differs each frame
+// (in degrees past the resting tilt) and mirrors with --dir.
+@keyframes frames {
+  0% { translate: var(--ex) var(--ey); rotate: calc(var(--dir) * (var(--tilt) + 8deg)); }
+  14% { translate: calc(var(--ex) * 0.83) calc(var(--ey) * 0.83); rotate: calc(var(--dir) * var(--tilt)); }
+  28% { translate: calc(var(--ex) * 0.65) calc(var(--ey) * 0.65); rotate: calc(var(--dir) * (var(--tilt) + 4deg)); }
+  42% { translate: calc(var(--ex) * 0.47) calc(var(--ey) * 0.47); rotate: calc(var(--dir) * (var(--tilt) + 2deg)); }
+  56% { translate: calc(var(--ex) * 0.33) calc(var(--ey) * 0.33); rotate: calc(var(--dir) * (var(--tilt) + 4deg)); }
+  70% { translate: calc(var(--ex) * 0.2) calc(var(--ey) * 0.2); rotate: calc(var(--dir) * (var(--tilt) + 3deg)); }
+  84% { translate: calc(var(--ex) * 0.04) calc(var(--ey) * 0.04); rotate: calc(var(--dir) * (var(--tilt) + 1deg)); }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(8px) rotate(1.5deg);
+  }
+}

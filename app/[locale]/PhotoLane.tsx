@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {Fragment, useRef, useState} from "react";
+import {Fragment, useRef} from "react";
 import type {CSSProperties} from "react";
 import CoverSheen from "@/app/components/cover/CoverSheen";
 import {getEntranceOrder} from "./entrance-order";
@@ -22,31 +22,19 @@ function getImageStyle(index: number): PageStyle {
 
 type PhotoLaneProps = {
   releaseNote: string;
-  pauseLabel: string;
-  playLabel: string;
 };
 
 // A row of photos and the release note that moves from right to left in a loop, and
 // along with the visitor's sideways swipes on it. With a reduced-motion preference it
 // stands still.
-export default function PhotoLane({
-  releaseNote,
-  pauseLabel,
-  playLabel,
-}: PhotoLaneProps) {
-  const [isPaused, setPaused] = useState(false);
+export default function PhotoLane({releaseNote}: PhotoLaneProps) {
   const laneRef = useRef<HTMLDivElement>(null);
   const style: PageStyle = {"--before-note": PHOTOS_BEFORE_NOTE};
 
   useScrollPush(laneRef);
 
   return (
-    <div
-      ref={laneRef}
-      className={styles.lane}
-      style={style}
-      data-paused={isPaused}
-    >
+    <div ref={laneRef} className={styles.lane} style={style}>
       <div className={styles.photos}>
         {SETS.map((set) => (
           <div
@@ -82,16 +70,6 @@ export default function PhotoLane({
           </div>
         ))}
       </div>
-      <button
-        type="button"
-        className={styles.pause}
-        aria-label={isPaused ? playLabel : pauseLabel}
-        onClick={() => setPaused((current) => !current)}
-      >
-        <svg viewBox="0 0 12 12" aria-hidden="true">
-          <path d={isPaused ? "M2 1L11 6L2 11Z" : "M2 1H5V11H2ZM7 1H10V11H7Z"} />
-        </svg>
-      </button>
     </div>
   );
 }

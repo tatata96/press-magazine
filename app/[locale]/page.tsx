@@ -61,11 +61,7 @@ export default async function Home() {
       </CoverShutter>
       <ScrollHold>
         <div className={homeStyles.page}>
-          <PhotoLane
-            releaseNote={page("releaseNote")}
-            pauseLabel={page("pausePhotos")}
-            playLabel={page("playPhotos")}
-          />
+          <PhotoLane releaseNote={page("releaseNote")} />
           <p className={homeStyles.text}>
             {about.rich("what.body", {b: (chunks) => chunks})}
           </p>
