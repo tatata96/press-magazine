@@ -23,12 +23,12 @@ type TweakValues = {
 };
 
 const defaults: TweakValues = {
-  headerHeight: 128,
+  headerHeight: 273,
   logoWidth: 130,
   teamNameSize: 20,
   teamSpacing: 24,
   logoKind: "emblem",
-  logoAlign: "center",
+  logoAlign: "left",
   isInverted: false,
   isPitchBlack: false,
 };
