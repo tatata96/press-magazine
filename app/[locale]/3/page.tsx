@@ -1,7 +1,7 @@
 import type {Metadata} from "next";
 import {getTranslations} from "next-intl/server";
-import {Fragment} from "react";
 import type {CSSProperties} from "react";
+import Image from "next/image";
 import CoverSheen from "@/app/components/cover/CoverSheen";
 import {Link} from "@/i18n/navigation";
 import {getPageMetadata} from "@/lib/seo";
@@ -48,24 +48,15 @@ export default async function CoverOverWordmarkPage() {
         <div className={styles.cover} data-cover>
           <div className={styles.window}>
             <CoverSheen share={0.6} followSeconds={0.8}>
-              {/* Placeholder for the cover: a crossed box, which may also stay as it is.
-                  Its words are not final, and the Turkish is unreviewed. */}
-              <div className={styles.placeholder}>
-                <svg className={styles.crossedBox} aria-hidden="true">
-                  <rect width="100%" height="100%" />
-                  <line x1="0" y1="0" x2="100%" y2="100%" />
-                  <line x1="100%" y1="0" x2="0" y2="100%" />
-                </svg>
-                <p className={styles.label}>
-                  {page("coverPlaceholder")
-                    .split(" ")
-                    .map((word) => (
-                      <Fragment key={word}>
-                        <span>{word}</span>{" "}
-                      </Fragment>
-                    ))}
-                </p>
-              </div>
+              <Image
+                className={styles.coverImage}
+                src="/images/metalic-envelope.png"
+                alt={metadata("siteName")}
+                width={2660}
+                height={3815}
+                sizes="(min-width: 768px) 480px, 66vw"
+                priority
+              />
             </CoverSheen>
           </div>
         </div>
