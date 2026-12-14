@@ -9,8 +9,6 @@ import {SITE_URL} from "@/lib/seo";
 import "../globals.scss";
 import "../typography.scss";
 import Header from "../components/header/Header";
-import FooterSwitch from "../components/site-footer/FooterSwitch";
-import LedgerFooter from "../components/site-footer/LedgerFooter";
 import SiteFooter from "../components/site-footer/SiteFooter";
 import LoadingProvider from "../components/loading-screen/LoadingProvider";
 
@@ -85,7 +83,7 @@ export default async function RootLayout({children}: LayoutProps<"/[locale]">) {
           <LoadingProvider>
             <Header />
             {children}
-            <FooterSwitch standard={<SiteFooter />} ledger={<LedgerFooter />} />
+            <SiteFooter />
           </LoadingProvider>
         </NextIntlClientProvider>
       </body>

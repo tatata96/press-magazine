@@ -26,10 +26,8 @@
 .top {
   display: flex;
   align-items: flex-start;
-  justify-content: var(--logo-justify, center);
+  justify-content: var(--logo-justify, flex-start);
   --logo-size: var(--logo-width, 130px);
-  // --top-height, --logo-width, --team-name-size and --team-spacing are set by
-  // the development-only FooterTweaks panel; the fallbacks are the real design.
   min-height: var(--top-height, 128px);
   border-bottom: var(--rule-width) solid var(--card-rule);
 }
@@ -121,12 +119,45 @@
   padding-top: 14px;
   border-top: var(--rule-width) solid var(--card-rule);
   color: var(--card-muted);
+
+  // Wide screens: Instagram at the left, the legal links in the middle and the
+  // location at the right. `.legal` uses display: contents there so its
+  // children become cells of this grid. Narrow screens keep the wrapping row.
+  @media (min-width: 900px) {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+
+    > :last-child {
+      justify-self: end;
+    }
+  }
 }
 
 .legal {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  align-items: center;
+  gap: 8px 40px;
+
+  @media (min-width: 900px) {
+    display: contents;
+  }
+}
+
+// Brighter than the muted legal row around it.
+.link.social {
+  color: var(--card-fg);
+}
+
+// Privacy and shipping are the same kind of link, so they stay together with a
+// slash; Instagram is a different kind and sits apart from them.
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 12px;
 }
 
 .upper {

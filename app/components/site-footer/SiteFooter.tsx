@@ -3,9 +3,9 @@ import { Link } from "../../../i18n/navigation";
 import Logo from "../logo/Logo";
 import LogoMark from "../logo/LogoMark";
 import FooterTeam from "./FooterTeam";
-import FooterTweaks from "./FooterTweaks";
 import {
   inquiryEmail,
+  instagramHandle,
   septemberHref,
   toStrings,
 } from "./footer-shared";
@@ -61,31 +61,38 @@ export default async function SiteFooter() {
 
       <div className={`${styles.bottom} ${styles.upper} type-mono`}>
         <span className={styles.legal}>
-          <Link
-            href="/privacy"
-            className={styles.link}
+          <a
+            href={`https://www.instagram.com/${instagramHandle.slice(1)}/`}
+            className={`${styles.link} ${styles.social}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            {t("privacy")}
-          </Link>
-          <Link
-            href="/shipping-and-returns"
-            className={styles.link}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("shippingAndReturns")}
-          </Link>
+            Instagram
+          </a>
+          <span className={styles.legalLinks}>
+            <Link
+              href="/privacy"
+              className={styles.link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("privacy")}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link
+              href="/shipping-and-returns"
+              className={styles.link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("shippingAndReturns")}
+            </Link>
+          </span>
         </span>
         <span>{t("location")}</span>
       </div>
     </div>
   );
 
-  return (
-    <footer className={styles.footer}>
-      <FooterTweaks>{card}</FooterTweaks>
-    </footer>
-  );
+  return <footer className={styles.footer}>{card}</footer>;
 }
