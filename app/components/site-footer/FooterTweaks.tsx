@@ -56,8 +56,7 @@ type FooterTweaksProps = {
   children: ReactNode;
 };
 
-// A review tool for the team, so it is English only and shown in development
-// only (the parent decides). It writes CSS variables that the footer styles
+// A review tool for the team, so it is English only. It writes CSS variables that the footer styles
 // read; a value left at its default is not written, so the footer's own
 // responsive sizes still apply.
 export default function FooterTweaks({ children }: FooterTweaksProps) {

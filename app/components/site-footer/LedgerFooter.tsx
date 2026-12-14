@@ -13,9 +13,6 @@ import {
 } from "./footer-shared";
 import styles from "./ledger-footer.module.scss";
 
-// The size controls are a review tool, so they exist in development only.
-const hasControls = process.env.NODE_ENV === "development";
-
 // Alternative footer: light, in labelled rows like a printed colophon, with
 // a modest wordmark above the legal links.
 export default async function LedgerFooter() {
@@ -126,7 +123,7 @@ export default async function LedgerFooter() {
 
   return (
     <footer className={styles.footer}>
-      {hasControls ? <LedgerTweaks>{content}</LedgerTweaks> : content}
+      <LedgerTweaks>{content}</LedgerTweaks>
     </footer>
   );
 }

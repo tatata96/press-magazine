@@ -11,9 +11,6 @@ import {
 } from "./footer-shared";
 import styles from "./site-footer.module.scss";
 
-// The size controls are a review tool, so they exist in development only.
-const hasControls = process.env.NODE_ENV === "development";
-
 // Standard footer, modelled on the printed sticker: one full-width dark block
 // with the site details, team credits and legal links.
 export default async function SiteFooter() {
@@ -88,7 +85,7 @@ export default async function SiteFooter() {
 
   return (
     <footer className={styles.footer}>
-      {hasControls ? <FooterTweaks>{card}</FooterTweaks> : card}
+      <FooterTweaks>{card}</FooterTweaks>
     </footer>
   );
 }

@@ -50,7 +50,7 @@ type LedgerTweaksProps = {
   children: ReactNode;
 };
 
-// Review tool for the ledger footer, shown in development only. Like
+// Review tool for the ledger footer, shown in every environment. Like
 // FooterTweaks it writes CSS variables, and leaves defaults unwritten so the
 // stylesheet's own sizes apply.
 export default function LedgerTweaks({ children }: LedgerTweaksProps) {
