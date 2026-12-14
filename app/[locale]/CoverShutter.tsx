@@ -4,7 +4,7 @@ import gsap from "gsap";
 import {ScrollTrigger} from "gsap/ScrollTrigger";
 import {useEffect, useRef} from "react";
 import type {ReactNode} from "react";
-import styles from "./page.module.scss";
+import styles from "./cover-home.module.scss";
 
 gsap.registerPlugin(ScrollTrigger);
 
