@@ -131,8 +131,8 @@ export default async function NewsletterPage() {
             key={image.src}
             className={`${styles.image} ${"phone" in image ? "" : styles.desktopOnly}`}
             src={image.src}
-            width={2599}
-            height={3544}
+            width={2400}
+            height={3272}
             alt=""
             sizes={`(min-width: 900px) ${image.width}vw, ${"phone" in image ? image.phone.width : 0}vw`}
             style={
