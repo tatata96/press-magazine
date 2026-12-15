@@ -14,10 +14,12 @@ import {formatMoney} from "@/lib/shopify/money";
 import {OFFERED_PLAN_IDS} from "@/lib/shopify/plan-products";
 import {getPlanProducts} from "@/lib/shopify/products";
 import {getSellingCountryCodes} from "@/lib/shopify/countries";
+import {readInvoiceDetails} from "@/lib/cookies/invoice-cookie";
 import {isLegalContentPublishable} from "@/lib/legal/readiness";
 import LoadingScreen from "@/app/components/loading-screen/LoadingScreen";
 import type {AddressView} from "../buyer-details/AddressChooser";
 import CheckoutDetails from "../buyer-details/CheckoutDetails";
+import {INDIVIDUAL_INVOICE} from "../buyer-details/invoice-details";
 import CartLines from "./CartLines";
 import PaymentMethods from "./PaymentMethods";
 import {readCheckoutInputs} from "./checkout-state";
@@ -217,6 +219,8 @@ async function CartContent() {
         .join(", "),
       isDefault: address.id === customer.defaultAddressId,
     }));
+  // Pre-fills the invoice form when the buyer comes back from the review step.
+  const savedInvoice = await readInvoiceDetails(cartId);
   const preselectedAddress = addresses.find((address) => address.isDefault) ?? addresses[0];
 
   return (
@@ -234,6 +238,7 @@ async function CartContent() {
         // The account's phone first (that is where edits are stored), then this order's.
         phone: customer.phone || context.buyer.phone || "",
         addressId: preselectedAddress?.id ?? null,
+        invoice: savedInvoice ?? INDIVIDUAL_INVOICE,
       }}
       orderSummary={orderSummary}
     />

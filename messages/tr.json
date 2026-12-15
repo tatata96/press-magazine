@@ -266,7 +266,14 @@
     "addAddress": "Yeni adres ekle",
     "addressRequired": "Bir adres seç veya ekle.",
     "addressSaveError": "Bu adres kaydedilemedi. Lütfen kontrol edip tekrar dene.",
-    "defaultBadge": "Varsayılan"
+    "defaultBadge": "Varsayılan",
+    "invoiceHeading": "Fatura",
+    "invoiceIndividual": "Bireysel fatura",
+    "invoiceCorporate": "Kurumsal fatura",
+    "companyName": "Şirket unvanı",
+    "taxNumber": "Vergi numarası",
+    "taxOffice": "Vergi dairesi",
+    "taxNumberInvalid": "10 veya 11 haneli bir vergi numarası gir."
   },
   "Agreement": {
     "digitalDelivery": "Dijital sayılar: fiziksel teslimat yoktur.",
