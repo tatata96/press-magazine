@@ -182,6 +182,13 @@ export async function proceedToCheckout(
       return {ok: false, error: "agreement_changed"};
     }
 
+    // "Same as delivery" leaves billingAddress null; either way one of them exists.
+    const companyAddress = state.snapshot.buyer.billingAddress ?? state.snapshot.buyer.shippingAddress;
+
+    if (!companyAddress) {
+      return {ok: false, error: "invalid_details"};
+    }
+
     const handoff = await setCartAttributesForCheckout(state.cart.id, {
       [CONSENT_ATTRIBUTE_KEYS.accepted]: "accepted",
       [CONSENT_ATTRIBUTE_KEYS.documentsVersion]: LEGAL_DOCUMENTS_VERSION,
@@ -190,7 +197,7 @@ export async function proceedToCheckout(
       [CONSENT_ATTRIBUTE_KEYS.agreementFingerprint]: state.fingerprint,
       [CONSENT_ATTRIBUTE_KEYS.cartReference]: state.cart.id.split("?")[0],
       [CONSENT_ATTRIBUTE_KEYS.agreedTotal]: `${state.snapshot.total.amount} ${state.snapshot.total.currencyCode}`,
-      ...buildInvoiceAttributes(invoice),
+      ...buildInvoiceAttributes(invoice, companyAddress),
     });
 
     if (handoff.totalQuantity < 1) {

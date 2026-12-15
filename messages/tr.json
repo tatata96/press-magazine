@@ -273,7 +273,12 @@
     "companyName": "Şirket unvanı",
     "taxNumber": "Vergi numarası",
     "taxOffice": "Vergi dairesi",
-    "taxNumberInvalid": "10 veya 11 haneli bir vergi numarası gir."
+    "taxNumberInvalid": "10 veya 11 haneli bir vergi numarası gir.",
+    "eInvoiceTaxpayer": "E-fatura mükellefi",
+    "yes": "Evet",
+    "no": "Hayır",
+    "companyAddress": "Şirket adresi",
+    "companyAddressNote": "Şirket adresi olarak yukarıda seçtiğin fatura adresi kullanılır."
   },
   "Agreement": {
     "digitalDelivery": "Dijital sayılar: fiziksel teslimat yoktur.",

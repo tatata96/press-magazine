@@ -129,6 +129,9 @@ async function CheckoutContent({searchParams}: CheckoutPageProps) {
       .filter(Boolean)
       .join(", ");
 
+  // The company address of a corporate invoice is the billing address.
+  const companyAddress = details.billingAddress ?? details.shippingAddress;
+
   return (
     <div className={cartStyles.layout}>
       <section className={cartStyles.details} aria-label={detailsT("contact")}>
@@ -167,6 +170,8 @@ async function CheckoutContent({searchParams}: CheckoutPageProps) {
                     invoice.companyName,
                     `${detailsT("taxNumber")}: ${invoice.taxNumber}`,
                     `${detailsT("taxOffice")}: ${invoice.taxOffice}`,
+                    `${detailsT("eInvoiceTaxpayer")}: ${detailsT(invoice.isEInvoiceTaxpayer ? "yes" : "no")}`,
+                    `${detailsT("companyAddress")}: ${companyAddress ? formatAddress(companyAddress) : ""}`,
                   ].join(", ")
                 : detailsT("invoiceIndividual")}
             </dd>

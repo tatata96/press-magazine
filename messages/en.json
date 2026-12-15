@@ -273,7 +273,12 @@
     "companyName": "Company name",
     "taxNumber": "Tax number",
     "taxOffice": "Tax office",
-    "taxNumberInvalid": "Enter a tax number of 10 or 11 digits."
+    "taxNumberInvalid": "Enter a tax number of 10 or 11 digits.",
+    "eInvoiceTaxpayer": "E-invoice taxpayer",
+    "yes": "Yes",
+    "no": "No",
+    "companyAddress": "Company address",
+    "companyAddressNote": "The company address is the billing address chosen above."
   },
   "Agreement": {
     "digitalDelivery": "Digital issues: no physical delivery.",

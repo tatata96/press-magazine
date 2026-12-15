@@ -82,6 +82,7 @@ export async function saveInvoiceDetails(input: unknown): Promise<SaveInvoiceRes
       companyName: text(candidate.companyName),
       taxNumber: text(candidate.taxNumber),
       taxOffice: text(candidate.taxOffice),
+      isEInvoiceTaxpayer: typeof candidate.isEInvoiceTaxpayer === "boolean" ? candidate.isEInvoiceTaxpayer : null,
     });
 
     // Not a corporate form problem (unknown type, bad shape): nothing to point a field at.

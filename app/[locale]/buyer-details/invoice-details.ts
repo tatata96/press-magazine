@@ -2,14 +2,21 @@ import {getTrimmedString} from "@/app/utils/string";
 import type {FormErrors} from "./buyer-details";
 
 // Who the invoice is made out to. Only the buyer's choice travels from the browser; the server
-// parses it again (see parseCheckoutSelection) before it is written to the Shopify cart.
+// parses it again before it is saved. The company address is deliberately not part of this:
+// it is the billing address, which the server reads from the customer's Shopify account.
 export type InvoiceDetails =
   | {type: "individual"}
-  | {type: "corporate"; companyName: string; taxNumber: string; taxOffice: string};
+  | {
+      type: "corporate";
+      companyName: string;
+      taxNumber: string;
+      taxOffice: string;
+      isEInvoiceTaxpayer: boolean;
+    };
 
 export const INDIVIDUAL_INVOICE: InvoiceDetails = {type: "individual"};
 
-export type CorporateInvoiceField = "companyName" | "taxNumber" | "taxOffice";
+export type CorporateInvoiceField = "companyName" | "taxNumber" | "taxOffice" | "eInvoiceTaxpayer";
 
 const MAX_COMPANY_NAME_LENGTH = 200;
 const MAX_TAX_OFFICE_LENGTH = 100;
@@ -23,7 +30,13 @@ export function normalizeTaxNumber(value: string): string {
 }
 
 // Shared by the browser form and the server, so both apply the same rules.
-export function validateCorporateInvoice(values: Record<CorporateInvoiceField, string>): FormErrors {
+// `isEInvoiceTaxpayer` is null until the buyer picks Yes or No; there is no default.
+export function validateCorporateInvoice(values: {
+  companyName: string;
+  taxNumber: string;
+  taxOffice: string;
+  isEInvoiceTaxpayer: boolean | null;
+}): FormErrors {
   const errors: FormErrors = {};
   const companyName = values.companyName.trim();
   const taxOffice = values.taxOffice.trim();
@@ -33,6 +46,10 @@ export function validateCorporateInvoice(values: Record<CorporateInvoiceField, s
     errors.companyName = "required";
   } else if (companyName.length > MAX_COMPANY_NAME_LENGTH) {
     errors.companyName = "invalid";
+  }
+
+  if (typeof values.isEInvoiceTaxpayer !== "boolean") {
+    errors.eInvoiceTaxpayer = "required";
   }
 
   if (!taxNumber) {
@@ -57,7 +74,7 @@ export function parseInvoiceDetails(input: unknown): InvoiceDetails | null {
     return null;
   }
 
-  const candidate = input as Partial<Record<"type" | CorporateInvoiceField, unknown>>;
+  const candidate = input as Partial<Record<"type" | "companyName" | "taxNumber" | "taxOffice" | "isEInvoiceTaxpayer", unknown>>;
 
   if (candidate.type === "individual") {
     return INDIVIDUAL_INVOICE;
@@ -72,8 +89,10 @@ export function parseInvoiceDetails(input: unknown): InvoiceDetails | null {
     taxNumber: normalizeTaxNumber(getTrimmedString(candidate.taxNumber)),
     taxOffice: getTrimmedString(candidate.taxOffice),
   };
+  const isEInvoiceTaxpayer = typeof candidate.isEInvoiceTaxpayer === "boolean" ? candidate.isEInvoiceTaxpayer : null;
 
-  return Object.keys(validateCorporateInvoice(values)).length > 0
+  // A stored invoice from before this field existed fails here and must be chosen again.
+  return isEInvoiceTaxpayer === null || Object.keys(validateCorporateInvoice({...values, isEInvoiceTaxpayer})).length > 0
     ? null
-    : {type: "corporate", ...values};
+    : {type: "corporate", ...values, isEInvoiceTaxpayer};
 }

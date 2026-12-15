@@ -135,12 +135,20 @@ export default function CheckoutDetails({
       companyName: getRequired(formData, "companyName"),
       taxNumber: getRequired(formData, "taxNumber"),
       taxOffice: getRequired(formData, "taxOffice"),
+      // No radio checked means no answer yet, which is a validation error rather than "No".
+      isEInvoiceTaxpayer: ({yes: true, no: false} as const)[getRequired(formData, "eInvoiceTaxpayer") as "yes" | "no"] ?? null,
     };
     const nextInvoiceErrors: FormErrors =
       invoiceType === "corporate" ? validateCorporateInvoice(corporateValues) : {};
     const invoice: InvoiceDetails =
       invoiceType === "corporate"
-        ? {type: "corporate", ...corporateValues, taxNumber: normalizeTaxNumber(corporateValues.taxNumber)}
+        ? {
+            type: "corporate",
+            ...corporateValues,
+            taxNumber: normalizeTaxNumber(corporateValues.taxNumber),
+            // Validated just above, so the answer exists whenever this is submitted.
+            isEInvoiceTaxpayer: corporateValues.isEInvoiceTaxpayer === true,
+          }
         : INDIVIDUAL_INVOICE;
 
     setContactErrors(nextContactErrors);

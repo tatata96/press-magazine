@@ -19,9 +19,9 @@ type InvoiceSectionProps = {
 export default function InvoiceSection({type, onTypeChange, defaults, errors}: InvoiceSectionProps) {
   const t = useTranslations("BuyerDetails");
 
-  const saved = defaults.type === "corporate" ? defaults : {companyName: "", taxNumber: "", taxOffice: ""};
+  const saved = defaults.type === "corporate" ? defaults : {companyName: "", taxNumber: "", taxOffice: "", isEInvoiceTaxpayer: null};
 
-  function errorText(field: CorporateInvoiceField): string | undefined {
+  function errorText(field: Exclude<CorporateInvoiceField, "eInvoiceTaxpayer">): string | undefined {
     const code = errors[field];
 
     if (!code) {
@@ -84,6 +84,33 @@ export default function InvoiceSection({type, onTypeChange, defaults, errors}: I
               error={errorText("taxOffice")}
             />
           </div>
+          <fieldset className={styles.fieldset} aria-describedby={errors.eInvoiceTaxpayer ? "e-invoice-error" : undefined}>
+            <legend className={styles.fieldsetLegend}>
+              {t("eInvoiceTaxpayer")}
+              <span aria-hidden="true"> *</span>
+            </legend>
+            <div className={styles.inlineChoices}>
+              {(["yes", "no"] as const).map((answer) => (
+                <label key={answer} className={styles.checkLabel}>
+                  <input
+                    type="radio"
+                    name="eInvoiceTaxpayer"
+                    value={answer}
+                    required
+                    defaultChecked={saved.isEInvoiceTaxpayer === (answer === "yes")}
+                    className={styles.checkbox}
+                  />
+                  <span>{t(answer)}</span>
+                </label>
+              ))}
+            </div>
+            {errors.eInvoiceTaxpayer ? (
+              <p id="e-invoice-error" role="alert" className={styles.message}>
+                {t("required")}
+              </p>
+            ) : null}
+          </fieldset>
+          <p className={styles.helper}>{t("companyAddressNote")}</p>
         </div>
       ) : null}
     </section>
