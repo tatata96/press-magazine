@@ -1,137 +1,395 @@
+// A type-led magazine cover with the signup form. The heading and form are one centred card,
+// with the art across the full width behind it and the small print along the foot.
 .main {
-  // Approximate header height (logo + padding + rules), so the stage fills the
-  // first screen and the footer sits just below the fold.
-  --header-height: 66px;
-  position: relative;
-  flex: none;
-  // Pulled up under the (transparent, sticky) header so the images run behind
-  // it instead of stopping at its bottom edge.
-  margin-top: calc(-1 * var(--header-height));
-  // The footer starts with a 48px gap of plain background above its rule. The
-  // page is 48px taller and pulled down over that gap, so the images run to the
-  // bottom of the first screen and on to the rule, with no white band between.
-  margin-bottom: -48px;
-  min-height: calc(100svh + 48px);
-  display: flex;
-  overflow: hidden;
+  --header-height: 52px;
+  // No entrance unless the controls choose one: everything starts at once.
+  --step: 0ms;
+  --images-start: 0ms;
+  --motion-start: 0ms;
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px) minmax(0, 1fr);
+  // Equal space above and below the card centres it. The art always shows around it.
+  grid-template-rows: minmax(40px, 1fr) auto auto minmax(40px, 1fr) auto;
+  align-items: center;
+  // Fills the first screen below the header.
+  min-height: calc(100svh - var(--header-height));
+  column-gap: 16px;
+  padding: 16px 16px 24px;
 
   @media (min-width: 768px) {
-    --header-height: 78px;
+    --header-height: 64px;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-rows: 1fr auto auto 1fr auto;
+    column-gap: 32px;
+    padding: 16px 32px 24px;
   }
 }
 
-// Collage of tilted, overlapping photos bleeding off every edge, with the form
-// clear in the middle. With motion allowed they slide in horizontally from the nearest side.
-.images {
+// Its children are laid out on the page grid.
+.poster {
+  display: contents;
+}
+
+// The page's heading, and the top of the form's card.
+.lead {
+  z-index: 2;
+  grid-area: 2 / 2;
+  margin: 0;
+  padding: 24px 22px 8px;
+  border: 2px solid var(--foreground);
+  border-bottom: 0;
+  background: var(--background);
+  font-family: var(--font-family-crit);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+
+  @media (min-width: 1024px) {
+    padding-top: 32px;
+    font-size: 24px;
+  }
+}
+
+.free {
+  display: flex;
+  grid-area: 5 / 1 / auto / -1;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+// Two squares touching at a corner.
+.squares {
+  width: 48px;
+  height: 48px;
+  background:
+    linear-gradient(currentColor 0 0) top right / 50% 50% no-repeat,
+    linear-gradient(currentColor 0 0) bottom left / 50% 50% no-repeat;
+}
+
+.signupColumn {
+  z-index: 2;
+  grid-area: 3 / 2;
+}
+
+// White, so it stands clear of the boxes passing behind it.
+.signup {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border: 2px solid var(--foreground);
+  border-top: 0;
+  background: var(--background);
+}
+
+// The art, behind the card.
+.art {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1 / 5 / -1;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  align-self: stretch;
+  min-height: 160px;
+  overflow: hidden;
+}
+
+.box {
   position: absolute;
-  // Starts below the header so no image is clipped by its bottom edge.
-  inset: var(--header-height) 0 0;
-  pointer-events: none;
+  top: var(--top);
+  bottom: var(--bottom);
+  min-height: 4%;
+  background: var(--foreground);
 }
 
-.image {
+// Each photo has two columns, or three on narrow screens where columns are narrow.
+.window {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  container-type: size;
+
+  &[data-side="left"] {
+    grid-column: 1 / span 3;
+
+    @media (min-width: 1024px) {
+      grid-column: 2 / span 2;
+    }
+  }
+
+  &[data-side="right"] {
+    grid-column: 8 / span 3;
+
+    @media (min-width: 1024px) {
+      grid-column: 8 / span 2;
+    }
+  }
+}
+
+// The photos are 2400 × 3272 and keep that shape; their top and bottom edges clip them.
+.view {
+  --width: min(90cqi, 66cqb * 2400 / 3272);
+  --height: calc(var(--width) * 3272 / 2400);
   position: absolute;
-  // Phones use the --phone-* layout: three large, overlapping photos above the
-  // form and three below, like the design. See COLLAGE_IMAGES in page.tsx.
-  left: var(--phone-left);
-  top: var(--phone-top);
-  width: calc(var(--phone-width) * 1%);
-  height: auto;
-  --rotate-current: var(--phone-rotate);
-  --slide-from-x: var(--phone-from-x);
-  transform: rotate(var(--rotate-current));
-
-  @media (min-width: 900px) {
-    left: var(--left);
-    top: var(--top);
-    width: calc(var(--width) * 1%);
-    --rotate-current: var(--rotate);
-    --slide-from-x: var(--from-x);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    // Each image starts a little after the previous one; the delay is capped so
-    // a long collage doesn't keep the last images waiting.
-    animation: slide-in 2.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: min(calc(var(--index) * 0.15s), 1.5s);
-  }
+  top: calc(4cqb + (92cqb - var(--height)) * var(--at));
+  left: calc((100cqi - var(--width)) / 2);
+  width: var(--width);
+  height: var(--height);
+  background: var(--foreground);
 }
 
-// Hidden on phones; see getImageLayoutClass in page.tsx.
-.desktopOnly {
+// The second photo waits its turn; with neither showing, the shape is black.
+.view img:last-child {
+  visibility: hidden;
+}
+
+// Switched off in the controls, leaving the shapes black.
+[data-photos="off"] .view img {
   display: none;
-
-  @media (min-width: 900px) {
-    display: block;
-  }
 }
 
-@keyframes slide-in {
-  from {
-    transform: translateX(var(--slide-from-x))
-      rotate(calc(var(--rotate-current) + var(--spin-in))) scale(0.85);
-  }
-}
-
-// Thank-you bow: when the confirmation replaces the form, every photo turns a
-// few degrees once, further in the direction it already tilts, and stays there. The page is a server component,
-// so the images react through :has() instead of state.
+// The art's movement, skipped for people who prefer reduced motion.
 @media (prefers-reduced-motion: no-preference) {
-  .main:has(.confirmation) .image {
-    animation: bow 1.2s ease-out both;
-    animation-delay: calc(var(--index) * 0.05s);
+  // The two edges move on different clocks, so a box changes shape without travelling.
+  .box {
+    animation:
+      appear 1ms step-end
+        calc(var(--images-start) + var(--order) * var(--step)) backwards,
+      stretch-top calc(var(--top-time) / var(--box-speed, 1)) ease-in-out
+        var(--motion-start) infinite alternate,
+      stretch-bottom calc(var(--bottom-time) / var(--box-speed, 1)) ease-in-out
+        var(--motion-start) infinite alternate;
+  }
+
+  .window {
+    animation: appear 1ms step-end
+      calc(var(--images-start) + var(--order) * var(--step)) backwards;
+  }
+
+  // Closes completely and reopens; the content changes while it is shut.
+  .view {
+    animation: close-shape var(--clip-time) ease-in-out var(--motion-start)
+      infinite alternate;
+  }
+
+  // One round is four openings, each twice --clip-time long.
+  .view img:first-child {
+    animation: show-first calc(var(--clip-time) * 8) step-end
+      var(--motion-start) infinite;
+  }
+
+  .view img:last-child {
+    animation: show-second calc(var(--clip-time) * 8) step-end
+      var(--motion-start) infinite;
+  }
+
+  .window[data-side="left"] .view {
+    --clip-time: 6s;
+  }
+
+  .window[data-side="right"] .view {
+    --clip-time: 7.2s;
+  }
+
+  // The entrances, chosen in the controls. Pop: shapes appear a step apart, then everything
+  // starts to move. The two 400ms and the nine shapes match entrance.ts.
+  [data-entrance="pop"] {
+    .main {
+      --step: var(--appear-step, 150ms);
+      --images-start: 400ms;
+      --motion-start: calc(var(--images-start) + 9 * var(--step) + 400ms);
+      // A popping form is one of the last to arrive: two shapes still follow it.
+      --form-start: calc(var(--images-start) + 6.5 * var(--step));
+    }
+
+    .free {
+      animation: appear 1ms step-end var(--motion-start) backwards;
+    }
+  }
+
+  // Slide: every shape stretches in at once, as the boxes move, then carries on.
+  [data-entrance="slide"] {
+    .main {
+      --motion-start: 900ms;
+    }
+
+    .box {
+      animation:
+        grow 900ms ease-in-out backwards,
+        stretch-top calc(var(--top-time) / var(--box-speed, 1)) ease-in-out
+          var(--motion-start) infinite alternate,
+        stretch-bottom calc(var(--bottom-time) / var(--box-speed, 1)) ease-in-out
+          var(--motion-start) infinite alternate;
+    }
+
+    .window {
+      animation: none;
+    }
+
+    .view {
+      animation:
+        grow 900ms ease-in-out backwards,
+        close-shape var(--clip-time) ease-in-out var(--motion-start) infinite
+          alternate;
+    }
+  }
+
+  // The form's card, which is the heading and the form below it. Popping, it comes near the
+  // end of the entrance.
+  [data-form-entrance="pop"] {
+    .lead,
+    .signupColumn {
+      animation: appear 1ms step-end
+        calc(var(--form-start, var(--motion-start)) + var(--form-delay))
+        backwards;
+    }
+  }
+
+  // Sliding, it is uncovered from top to bottom: the heading speeds up, then the form
+  // carries on and slows, so the two read as one movement.
+  [data-form-entrance="slide"] {
+    .lead,
+    .signupColumn {
+      --grow-from: 0 0 100%;
+    }
+
+    .lead,
+    .signupColumn {
+      position: relative;
+
+      // The card's bottom border, riding the edge as it travels down.
+      &::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        left: 0;
+        height: 2px;
+        background: var(--foreground);
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    // The line takes the same time and easing as the edge it sits on.
+    .lead {
+      animation: grow 200ms ease-in var(--form-delay) backwards;
+
+      &::after {
+        right: -2px;
+        left: -2px;
+        animation: ride-heading 200ms ease-in var(--form-delay) backwards;
+      }
+    }
+
+    .signupColumn {
+      animation: grow 700ms ease-out calc(var(--form-delay) + 200ms) backwards;
+
+      &::after {
+        animation: ride-form 700ms ease-out calc(var(--form-delay) + 200ms)
+          backwards;
+      }
+    }
   }
 }
 
-@keyframes bow {
+@keyframes close-shape {
   from {
-    transform: rotate(var(--rotate-current));
+    clip-path: inset(0 0);
   }
 
   to {
-    transform: rotate(
-      calc(var(--rotate-current) + var(--bow-direction) * 8deg)
-    );
+    clip-path: inset(50% 0);
   }
 }
 
-.content {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  width: 100%;
-  // Top padding clears the header so the form stays centred in the visible area.
-  padding: calc(32px + var(--header-height)) 16px calc(32px + 48px);
-  text-align: center;
-  // On phones, lift the form 10% of the screen above centre so there is less
-  // empty space under the header. A transform, so the page height is unchanged.
-  transform: translateY(-10svh);
+// The changes fall at 1/8, 3/8, 5/8 and 7/8 of a round, when the shape is shut.
+@keyframes show-first {
+  0%,
+  87.5% {
+    visibility: visible;
+  }
 
-  @media (min-width: 900px) {
-    // A gentler lift than on phones: the form is centred in a stage that also
-    // covers the footer gap, so it otherwise sits low under the header.
-    transform: translateY(-6svh);
+  12.5% {
+    visibility: hidden;
   }
 }
 
-.lead {
-  margin: 0;
-  background: var(--background);
-  font-family: var(--font-family-mono);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line-height);
+@keyframes show-second {
+  0%,
+  62.5% {
+    visibility: hidden;
+  }
+
+  37.5% {
+    visibility: visible;
+  }
 }
 
-// Underlined fields spanning the centre, each on a white background.
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(var(--grow-from));
+  }
+
+  to {
+    clip-path: inset(0 0);
+  }
+}
+
+// The heading has a top border, which its positions are measured from inside.
+@keyframes ride-heading {
+  from {
+    top: -4px;
+    opacity: 1;
+  }
+
+  to {
+    top: calc(100% - 2px);
+    opacity: 1;
+  }
+}
+
+@keyframes ride-form {
+  from {
+    top: -2px;
+    opacity: 1;
+  }
+
+  to {
+    top: calc(100% - 2px);
+    opacity: 1;
+  }
+}
+
+@keyframes stretch-top {
+  to {
+    top: var(--top-to);
+  }
+}
+
+@keyframes stretch-bottom {
+  to {
+    bottom: var(--bottom-to);
+  }
+}
+
+// Underlined fields, each on the page background.
 .form {
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  // Fills the centre of the stage.
+  gap: 24px;
   width: 100%;
   max-width: 480px;
   text-align: left;
@@ -161,7 +419,7 @@
 
 // An empty live region still takes a flex gap; cancel it.
 .status:empty {
-  margin-top: -40px;
+  margin-top: -24px;
 }
 
 .confirmation {
@@ -169,9 +427,8 @@
   flex-direction: column;
   gap: 16px;
   max-width: 480px;
-  padding: 32px;
-  background: var(--background);
-  text-align: center;
+  padding: 24px 0;
+  border-top: 4px solid var(--foreground);
 
   p {
     margin: 0;
@@ -200,7 +457,6 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px 24px;
-  margin-top: 25px;
 }
 
 .submitRow .notice {

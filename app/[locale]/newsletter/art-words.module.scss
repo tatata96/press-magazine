@@ -1,0 +1,60 @@
+// Spread from edge to edge of the art, in the room above and below the card.
+.line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  text-transform: uppercase;
+
+  &:first-of-type {
+    top: 8px;
+  }
+
+  &:last-of-type {
+    bottom: 8px;
+  }
+}
+
+.word {
+  padding: 0 6px;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+// A hard-edged wipe, with thin upright slivers running ahead of it.
+@property --shown {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    mask:
+      linear-gradient(#000 0 0) left / var(--shown) 100% no-repeat,
+      repeating-linear-gradient(90deg, #000 0 2px, #0000 2px 9px) left /
+        calc(var(--shown) * 1.4) 100% no-repeat;
+    animation: wipe 8s calc(var(--motion-start, 0s) + var(--delay)) infinite
+      backwards;
+  }
+}
+
+@keyframes wipe {
+  0% {
+    --shown: 0%;
+    animation-timing-function: steps(8);
+  }
+
+  10%,
+  78% {
+    --shown: 100%;
+    animation-timing-function: steps(8);
+  }
+
+  88%,
+  100% {
+    --shown: 0%;
+  }
+}

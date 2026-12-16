@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { isValidBirthYear } from "@/app/api/newsletter/validation";
 import BirthYearField from "../../components/birth-year-field/BirthYearField";
@@ -13,15 +13,11 @@ import styles from "./newsletter.module.scss";
 type FieldErrors = { email?: string; birthYear?: string; country?: string };
 type Status = "idle" | "pending" | "success" | "error";
 
-// `children` is the intro shown above the form; it is dropped with the form on
-// success so the whole panel becomes the confirmation.
 export default function NewsletterForm({
   countries,
-  children,
 }: {
   /** Selectable countries, labelled and sorted for the current locale. */
   countries: { value: string; label: string }[];
-  children?: ReactNode;
 }) {
   const t = useTranslations("NewsletterForm");
   const emailRef = useRef<HTMLInputElement>(null);
@@ -146,79 +142,76 @@ export default function NewsletterForm({
   }
 
   return (
-    <>
-      {children}
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        {/* Provisional: name and surname are optional and not validated. */}
-        <div className={styles.row}>
-          <TextField
-            name="name"
-            label={t("nameLabel")}
-            autoComplete="given-name"
-          />
-          <TextField
-            name="surname"
-            label={t("surnameLabel")}
-            autoComplete="family-name"
-          />
-        </div>
+    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      {/* Provisional: name and surname are optional and not validated. */}
+      <div className={styles.row}>
         <TextField
-          ref={emailRef}
-          type="email"
-          name="email"
-          label={t("emailLabel")}
-          autoComplete="email"
-          required
-          error={errors.email}
+          name="name"
+          label={t("nameLabel")}
+          autoComplete="given-name"
         />
-        {/* Country is optional; the stored value is its ISO code. */}
-        <div className={styles.detailsRow}>
-          <SelectField
-            name="country"
-            label={t("countryLabel")}
-            value={countryCode}
-            onChange={setCountryCode}
-            options={countries}
-            placeholder={t("countryPlaceholder")}
-            required={false}
-            error={errors.country}
+        <TextField
+          name="surname"
+          label={t("surnameLabel")}
+          autoComplete="family-name"
+        />
+      </div>
+      <TextField
+        ref={emailRef}
+        type="email"
+        name="email"
+        label={t("emailLabel")}
+        autoComplete="email"
+        required
+        error={errors.email}
+      />
+      {/* Country is optional; the stored value is its ISO code. */}
+      <div className={styles.detailsRow}>
+        <SelectField
+          name="country"
+          label={t("countryLabel")}
+          value={countryCode}
+          onChange={setCountryCode}
+          options={countries}
+          placeholder={t("countryPlaceholder")}
+          required={false}
+          error={errors.country}
+        />
+        <BirthYearField
+          ref={birthYearRef}
+          label={t("birthYearLabel")}
+          error={errors.birthYear}
+        />
+      </div>
+      {/* Honeypot: hidden from people and assistive tech; bots that fill it are ignored. */}
+      <div className={styles.honeypot} aria-hidden="true">
+        <label>
+          Website
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
           />
-          <BirthYearField
-            ref={birthYearRef}
-            label={t("birthYearLabel")}
-            error={errors.birthYear}
-          />
-        </div>
-        {/* Honeypot: hidden from people and assistive tech; bots that fill it are ignored. */}
-        <div className={styles.honeypot} aria-hidden="true">
-          <label>
-            Website
-            <input
-              type="text"
-              name="website"
-              tabIndex={-1}
-              autoComplete="off"
-            />
-          </label>
-        </div>
-        <div className={styles.submitRow}>
-          {/* Provisional notice wording until the final consent copy is confirmed. */}
-          <p className={`${styles.notice} type-caption`}>
-            {t("consentNotice")}
-          </p>
-          <Button
-            type="submit"
-            className={styles.button}
-            loading={status === "pending"}
-            loadingLabel={t("submitting")}
-          >
-            {t("submit")}
-          </Button>
-        </div>
-        <div role="status" className={styles.status}>
-          {status === "error" && <p className="type-body">{t("error")}</p>}
-        </div>
-      </form>
-    </>
+        </label>
+      </div>
+      <div className={styles.submitRow}>
+        {/* Provisional notice wording until the final consent copy is confirmed. */}
+        <p className={`${styles.notice} type-caption`}>
+          {t("consentNotice")}
+        </p>
+        <Button
+          type="submit"
+          className={styles.button}
+          loading={status === "pending"}
+          loadingLabel={t("submitting")}
+        >
+          {t("submit")}
+        </Button>
+      </div>
+      <div role="status" className={styles.status}>
+        {status === "error" && <p className="type-body">{t("error")}</p>}
+      </div>
+    </form>
   );
 }
