@@ -3,6 +3,7 @@ import type {Metadata} from "next";
 import {getLocale, getTranslations} from "next-intl/server";
 import {Link, redirect} from "../../../i18n/navigation";
 import LoadingScreen from "@/app/components/loading-screen/LoadingScreen";
+import {readInvoiceDetails} from "@/lib/cookies/invoice-cookie";
 import {getCustomer, type Customer} from "@/lib/customer-account/customer";
 import {getCartWithCheckoutContext} from "@/lib/shopify/cart";
 import {getSellingCountryCodes} from "@/lib/shopify/countries";
@@ -82,6 +83,15 @@ async function CheckoutContent({searchParams}: CheckoutPageProps) {
     return null;
   }
 
+  const invoice = await readInvoiceDetails(cartId);
+
+  // Nothing saved for this cart (expired, or from an earlier order): choose again in step 1.
+  if (!invoice) {
+    redirect({href: "/cart", locale});
+
+    return null;
+  }
+
   const {cart, context} = current;
   const shippingId = firstValue(params.shipping);
   const billingId = firstValue(params.billing);
@@ -119,6 +129,9 @@ async function CheckoutContent({searchParams}: CheckoutPageProps) {
       .filter(Boolean)
       .join(", ");
 
+  // The company address of a corporate invoice is the billing address.
+  const companyAddress = details.billingAddress ?? details.shippingAddress;
+
   return (
     <div className={cartStyles.layout}>
       <section className={cartStyles.details} aria-label={detailsT("contact")}>
@@ -147,6 +160,20 @@ async function CheckoutContent({searchParams}: CheckoutPageProps) {
               {details.billingAddress
                 ? formatAddress(details.billingAddress)
                 : detailsT("billingSame")}
+            </dd>
+          </div>
+          <div>
+            <dt>{detailsT("invoiceHeading")}</dt>
+            <dd>
+              {invoice.type === "corporate"
+                ? [
+                    invoice.companyName,
+                    `${detailsT("taxNumber")}: ${invoice.taxNumber}`,
+                    `${detailsT("taxOffice")}: ${invoice.taxOffice}`,
+                    `${detailsT("eInvoiceTaxpayer")}: ${detailsT(invoice.isEInvoiceTaxpayer ? "yes" : "no")}`,
+                    `${detailsT("companyAddress")}: ${companyAddress ? formatAddress(companyAddress) : ""}`,
+                  ].join(", ")
+                : detailsT("invoiceIndividual")}
             </dd>
           </div>
         </dl>

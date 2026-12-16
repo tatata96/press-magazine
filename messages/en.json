@@ -266,7 +266,19 @@
     "addAddress": "Add a new address",
     "addressRequired": "Choose or add an address.",
     "addressSaveError": "We could not save this address. Please check it and try again.",
-    "defaultBadge": "Default"
+    "defaultBadge": "Default",
+    "invoiceHeading": "Invoice",
+    "invoiceIndividual": "Individual invoice",
+    "invoiceCorporate": "Corporate invoice",
+    "companyName": "Company name",
+    "taxNumber": "Tax number",
+    "taxOffice": "Tax office",
+    "taxNumberInvalid": "Enter a tax number of 10 or 11 digits.",
+    "eInvoiceTaxpayer": "E-invoice taxpayer",
+    "yes": "Yes",
+    "no": "No",
+    "companyAddress": "Company address",
+    "companyAddressNote": "The company address is the billing address chosen above."
   },
   "Agreement": {
     "digitalDelivery": "Digital issues: no physical delivery.",

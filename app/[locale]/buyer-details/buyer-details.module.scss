@@ -215,3 +215,27 @@
     outline-offset: 4px;
   }
 }
+
+// Yes/No question inside the checkout form.
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fieldsetLegend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+}
+
+.inlineChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}

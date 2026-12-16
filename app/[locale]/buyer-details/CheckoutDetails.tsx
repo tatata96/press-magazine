@@ -12,6 +12,9 @@ import AddressChooser, {AddressSectionHeader, type AddressView} from "./AddressC
 import type {FormErrors} from "./buyer-details";
 import ContactSection from "./ContactSection";
 import {isValidPhone, normalizePhone} from "./checkout-selection";
+import {saveInvoiceDetails} from "./actions";
+import InvoiceSection from "./InvoiceSection";
+import {INDIVIDUAL_INVOICE, normalizeTaxNumber, validateCorporateInvoice, type InvoiceDetails} from "./invoice-details";
 import styles from "./buyer-details.module.scss";
 
 type CheckoutDetailsProps = {
@@ -20,7 +23,7 @@ type CheckoutDetailsProps = {
   /** From the signed-in Shopify account. */
   customer: {firstName: string; lastName: string; email: string; phone: string};
   addresses: AddressView[];
-  defaults: {phone: string; addressId: string | null};
+  defaults: {phone: string; addressId: string | null; invoice: InvoiceDetails};
   orderSummary: ReactNode;
 };
 
@@ -100,6 +103,8 @@ export default function CheckoutDetails({
     shipping: {},
     billing: {},
   });
+  const [invoiceType, setInvoiceType] = useState<InvoiceDetails["type"]>(defaults.invoice.type);
+  const [invoiceErrors, setInvoiceErrors] = useState<FormErrors>({});
   const [saveFailure, setSaveFailure] = useState<"details" | "address" | null>(null);
   const [isSaving, startSaving] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
@@ -125,11 +130,33 @@ export default function CheckoutDetails({
       ? validateContact({firstName: nextFirstName, lastName: nextLastName, phone: nextPhone})
       : {};
 
+    // The same rules run again on the server; this only saves the buyer a round trip.
+    const corporateValues = {
+      companyName: getRequired(formData, "companyName"),
+      taxNumber: getRequired(formData, "taxNumber"),
+      taxOffice: getRequired(formData, "taxOffice"),
+      // No radio checked means no answer yet, which is a validation error rather than "No".
+      isEInvoiceTaxpayer: ({yes: true, no: false} as const)[getRequired(formData, "eInvoiceTaxpayer") as "yes" | "no"] ?? null,
+    };
+    const nextInvoiceErrors: FormErrors =
+      invoiceType === "corporate" ? validateCorporateInvoice(corporateValues) : {};
+    const invoice: InvoiceDetails =
+      invoiceType === "corporate"
+        ? {
+            type: "corporate",
+            ...corporateValues,
+            taxNumber: normalizeTaxNumber(corporateValues.taxNumber),
+            // Validated just above, so the answer exists whenever this is submitted.
+            isEInvoiceTaxpayer: corporateValues.isEInvoiceTaxpayer === true,
+          }
+        : INDIVIDUAL_INVOICE;
+
     setContactErrors(nextContactErrors);
+    setInvoiceErrors(nextInvoiceErrors);
     setAddressErrors({shipping: {}, billing: {}});
     setSaveFailure(null);
 
-    if (Object.keys(nextContactErrors).length > 0) {
+    if (Object.keys(nextContactErrors).length > 0 || Object.keys(nextInvoiceErrors).length > 0) {
       return;
     }
 
@@ -233,6 +260,19 @@ export default function CheckoutDetails({
         return;
       }
 
+      // Stored on the server rather than put in the URL; the next steps read it from there.
+      const invoiceResult = await saveInvoiceDetails(invoice);
+
+      if (!invoiceResult.ok) {
+        if (invoiceResult.error === "invalid") {
+          setInvoiceErrors(invoiceResult.errors);
+        } else {
+          setSaveFailure("details");
+        }
+
+        return;
+      }
+
       const query = new URLSearchParams();
 
       if (requiresShipping && finalShippingId) {
@@ -320,6 +360,13 @@ export default function CheckoutDetails({
                 />
               )}
             </section>
+
+            <InvoiceSection
+              type={invoiceType}
+              onTypeChange={setInvoiceType}
+              defaults={defaults.invoice}
+              errors={invoiceErrors}
+            />
 
             {saveFailure ? (
               <p role="alert" className={styles.message}>

@@ -15,7 +15,9 @@ import {
   updateCartLineQuantity,
 } from "@/lib/shopify/cart";
 import {readCartId, writeCartId} from "@/lib/cookies/cart-cookie";
+import {readInvoiceDetails} from "@/lib/cookies/invoice-cookie";
 import {parseCheckoutSelection} from "../buyer-details/checkout-selection";
+import {buildInvoiceAttributes} from "../buyer-details/invoice-attributes";
 import {prepareCheckoutState, readCheckoutInputs} from "./checkout-state";
 
 export type CartActionResult = {ok: true} | {ok: false; error: "invalid" | "failed"};
@@ -161,6 +163,13 @@ export async function proceedToCheckout(
 
   // Keep request-time cookie reads outside the try/catch below.
   const inputs = await readCheckoutInputs();
+  const invoice = await readInvoiceDetails(inputs.cartId);
+
+  // No saved choice for this cart (expired, tampered with, or left from an earlier order) is
+  // never read as "individual": the buyer goes back to step 1 and chooses again.
+  if (!invoice) {
+    return {ok: false, error: "invalid_details"};
+  }
 
   try {
     const state = await prepareCheckoutState(inputs, selection);
@@ -173,6 +182,13 @@ export async function proceedToCheckout(
       return {ok: false, error: "agreement_changed"};
     }
 
+    // "Same as delivery" leaves billingAddress null; either way one of them exists.
+    const companyAddress = state.snapshot.buyer.billingAddress ?? state.snapshot.buyer.shippingAddress;
+
+    if (!companyAddress) {
+      return {ok: false, error: "invalid_details"};
+    }
+
     const handoff = await setCartAttributesForCheckout(state.cart.id, {
       [CONSENT_ATTRIBUTE_KEYS.accepted]: "accepted",
       [CONSENT_ATTRIBUTE_KEYS.documentsVersion]: LEGAL_DOCUMENTS_VERSION,
@@ -181,6 +197,7 @@ export async function proceedToCheckout(
       [CONSENT_ATTRIBUTE_KEYS.agreementFingerprint]: state.fingerprint,
       [CONSENT_ATTRIBUTE_KEYS.cartReference]: state.cart.id.split("?")[0],
       [CONSENT_ATTRIBUTE_KEYS.agreedTotal]: `${state.snapshot.total.amount} ${state.snapshot.total.currencyCode}`,
+      ...buildInvoiceAttributes(invoice, companyAddress),
     });
 
     if (handoff.totalQuantity < 1) {

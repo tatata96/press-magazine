@@ -4,11 +4,15 @@ import {hasLocale} from "next-intl";
 import {routing} from "@/i18n/routing";
 import {CustomerAccountError} from "@/lib/customer-account/types";
 import {isLegalContentPublishable} from "@/lib/legal/readiness";
+import {readCartId} from "@/lib/cookies/cart-cookie";
+import {writeInvoiceDetails} from "@/lib/cookies/invoice-cookie";
 import {ShopifyError} from "@/lib/shopify/admin-client";
 import {buildPreparedCheckout, type PreparedCheckout} from "../cart/build-agreement-data";
 import type {CheckoutActionError} from "../cart/actions";
 import {prepareCheckoutState, readCheckoutInputs} from "../cart/checkout-state";
 import {parseCheckoutSelection} from "./checkout-selection";
+import type {FormErrors} from "./buyer-details";
+import {parseInvoiceDetails, validateCorporateInvoice} from "./invoice-details";
 
 export type PrepareCheckoutResult =
   | {ok: true; checkout: PreparedCheckout}
@@ -55,6 +59,50 @@ export async function prepareCheckout(
         ? error.message
         : "unexpected error",
     );
+
+    return {ok: false, error: "failed"};
+  }
+}
+
+export type SaveInvoiceResult =
+  | {ok: true}
+  | {ok: false; error: "invalid"; errors: FormErrors}
+  | {ok: false; error: "failed"};
+
+// Step 1 stores the invoice choice here, and the review and checkout steps read it back on the
+// server, so it never appears in a URL or in anything the browser sends later. Public endpoint:
+// the input is validated again.
+export async function saveInvoiceDetails(input: unknown): Promise<SaveInvoiceResult> {
+  const invoice = parseInvoiceDetails(input);
+
+  if (!invoice) {
+    const candidate = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
+    const text = (value: unknown) => (typeof value === "string" ? value : "");
+    const errors = validateCorporateInvoice({
+      companyName: text(candidate.companyName),
+      taxNumber: text(candidate.taxNumber),
+      taxOffice: text(candidate.taxOffice),
+      isEInvoiceTaxpayer: typeof candidate.isEInvoiceTaxpayer === "boolean" ? candidate.isEInvoiceTaxpayer : null,
+    });
+
+    // Not a corporate form problem (unknown type, bad shape): nothing to point a field at.
+    return Object.keys(errors).length > 0 ? {ok: false, error: "invalid", errors} : {ok: false, error: "failed"};
+  }
+
+  // The invoice belongs to this cart only; without one there is nothing to attach it to.
+  const cartId = await readCartId();
+
+  if (!cartId) {
+    return {ok: false, error: "failed"};
+  }
+
+  try {
+    await writeInvoiceDetails(cartId, invoice);
+
+    return {ok: true};
+  } catch {
+    // Never log the submitted values.
+    console.error("Saving invoice details failed.");
 
     return {ok: false, error: "failed"};
   }
