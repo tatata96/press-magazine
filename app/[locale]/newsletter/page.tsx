@@ -3,7 +3,7 @@ import {getLocale, getTranslations} from "next-intl/server";
 import {getCountryOptions} from "@/app/api/newsletter/countries";
 import {getPageMetadata} from "@/lib/seo";
 import NewsletterForm from "./NewsletterForm";
-import NewsletterStage from "./NewsletterStage";
+import Backdrop from "./Backdrop";
 import styles from "./stage.module.scss";
 
 // "Tape bands" layout: grey tape strips run edge to edge and each holds one
@@ -23,7 +23,8 @@ export default async function NewsletterPage() {
   const locale = await getLocale();
 
   return (
-    <NewsletterStage backdropWord={t("heading")}>
+    <main className={styles.main}>
+      <Backdrop />
       <section className={styles.stack}>
         <div className={styles.headBand}>
           <h1 className={`${styles.heading} type-display`}>
@@ -34,6 +35,6 @@ export default async function NewsletterPage() {
         </div>
         <NewsletterForm countries={getCountryOptions(locale)} />
       </section>
-    </NewsletterStage>
+    </main>
   );
 }

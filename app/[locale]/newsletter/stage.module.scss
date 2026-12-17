@@ -1,6 +1,9 @@
 // Greys only. The bands hold the real heading and form.
 .main {
   --header-height: 66px;
+  --card-width: 1056px;
+  --card-side-margin: 42px;
+  --logo-size: 42px;
   position: relative;
   // Fills the first screen on any size, so the photo reaches the bottom of the
   // window and the footer is only reached by scrolling.
@@ -27,9 +30,9 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  width: min(100% - 32px, var(--band-width));
+  width: min(100% - 32px, var(--card-width));
   margin-inline: auto;
-  padding: 18px var(--band-side);
+  padding: 18px var(--card-side-margin);
   background: #fff;
   color: #111;
   // The fields take the card's colour instead of sitting on it as white boxes.
