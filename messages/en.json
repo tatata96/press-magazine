@@ -365,5 +365,8 @@
       "PENDING_FULFILLMENT": "Pending",
       "RESTOCKED": "Restocked"
     }
+  },
+  "StickersPage": {
+    "heading": "Sticker pack"
   }
 }

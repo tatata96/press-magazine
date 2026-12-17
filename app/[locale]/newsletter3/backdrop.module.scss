@@ -1,0 +1,193 @@
+// THROWAWAY: styles for the background directions; delete with Backdrop.tsx.
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+// 1. Cardboard: corrugated grey board with tape down both edges.
+.backdrop[data-kind="board"] {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 0 0 / 0.06) 3px 4px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.18 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>"),
+    #b9b9b9;
+}
+
+.strip,
+.cross {
+  position: absolute;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 2px, rgb(0 0 0 / 0.06) 2px 3px),
+    linear-gradient(rgb(255 255 255 / 0.25), rgb(0 0 0 / 0.1)),
+    #8a8a8a;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+.strip {
+  top: -2%;
+  bottom: -2%;
+  width: clamp(36px, 9vw, 130px);
+}
+
+.stripLeft {
+  left: 2%;
+}
+
+.stripRight {
+  right: 2%;
+}
+
+.cross {
+  left: 0;
+  right: 0;
+  height: clamp(30px, 6vw, 70px);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 2px, rgb(0 0 0 / 0.07) 2px 3px),
+    linear-gradient(rgb(255 255 255 / 0.4), rgb(0 0 0 / 0.1)),
+    #dcdcdc;
+}
+
+.crossTop {
+  top: 5%;
+  left: -2%;
+  right: 55%;
+  transform: rotate(-2deg);
+}
+
+.crossBottom {
+  bottom: 6%;
+  left: 52%;
+  right: -2%;
+  transform: rotate(1.5deg);
+}
+
+// 2. Photo collage.
+.pin {
+  position: absolute;
+  width: calc(var(--w) * 1.9%);
+
+  @media (min-width: 900px) {
+    width: calc(var(--w) * 1%);
+  }
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1);
+  box-shadow: 0 14px 24px -10px rgb(0 0 0 / 0.55);
+}
+
+.tape {
+  position: absolute;
+  top: -12px;
+  left: 18%;
+  width: 64%;
+  height: 26px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 2px, rgb(0 0 0 / 0.05) 2px 3px),
+    linear-gradient(rgb(255 255 255 / 0.35), rgb(0 0 0 / 0.08)),
+    #d4d4d4;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  opacity: 0.94;
+}
+
+// 3. Dot sheet: a halftone grid that fades down the page, plus sticker dots.
+.backdrop[data-kind="dots"] {
+  background:
+    radial-gradient(circle, #141414 1.6px, transparent 2px) 0 0 / 18px 18px,
+    #f1f1f1;
+  mask-image: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    // Fades the dot grid out toward the bottom, like a halftone gradient.
+    background: linear-gradient(rgb(241 241 241 / 0.1), #f1f1f1 95%);
+  }
+}
+
+.sticker {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.4),
+    inset 0 0 0 2px rgb(255 255 255 / 0.15);
+}
+
+// 4. Marker scribbles on light paper.
+.backdrop[data-kind="scribble"] {
+  background: #ececec;
+}
+
+.scribble {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #141414;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+
+  path,
+  ellipse {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+// 5. Type wall: giant repeating word in alternating outline and fill rows that
+// drift slowly in opposite directions (still when motion is reduced).
+.backdrop[data-kind="type"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  background: #fafafa;
+}
+
+.typeRow {
+  font-family: var(--font-family-title);
+  font-size: clamp(90px, 15vw, 220px);
+  line-height: 0.85;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #c9c9c9;
+
+  span {
+    display: inline-block;
+    margin-left: calc(var(--row) * -12vw);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    span {
+      animation: drift 70s linear infinite alternate;
+    }
+
+    &:nth-child(even) span {
+      animation-direction: alternate-reverse;
+    }
+  }
+}
+
+.typeFilled {
+  color: #ededed;
+  -webkit-text-stroke: 0;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+// 6. One photo filling the page, in greys.
+.fullPhoto {
+  object-fit: cover;
+  filter: grayscale(1);
+}

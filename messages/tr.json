@@ -365,5 +365,8 @@
       "PENDING_FULFILLMENT": "Beklemede",
       "RESTOCKED": "Stoğa geri döndü"
     }
+  },
+  "StickersPage": {
+    "heading": "Çıkartma paketi"
   }
 }

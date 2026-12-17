@@ -21,7 +21,7 @@
 }
 
 // Collage of tilted, overlapping photos bleeding off every edge, with the form
-// clear in the middle. With motion allowed they slide in horizontally from the nearest side.
+// clear in the middle. With motion allowed they appear one by one, in place.
 .images {
   position: absolute;
   // Starts below the header so no image is clipped by its bottom edge.
@@ -38,7 +38,6 @@
   width: calc(var(--phone-width) * 1%);
   height: auto;
   --rotate-current: var(--phone-rotate);
-  --slide-from-x: var(--phone-from-x);
   transform: rotate(var(--rotate-current));
 
   @media (min-width: 900px) {
@@ -46,14 +45,12 @@
     top: var(--top);
     width: calc(var(--width) * 1%);
     --rotate-current: var(--rotate);
-    --slide-from-x: var(--from-x);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    // Each image starts a little after the previous one; the delay is capped so
-    // a long collage doesn't keep the last images waiting.
-    animation: slide-in 2.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: min(calc(var(--index) * 0.15s), 1.5s);
+    // One image at a time: each starts when the previous one has mostly landed.
+    animation: appear 0.18s ease-out backwards;
+    animation-delay: calc(var(--index) * 0.125s);
   }
 }
 
@@ -66,10 +63,10 @@
   }
 }
 
-@keyframes slide-in {
+@keyframes appear {
   from {
-    transform: translateX(var(--slide-from-x))
-      rotate(calc(var(--rotate-current) + var(--spin-in))) scale(0.85);
+    opacity: 0;
+    transform: rotate(var(--rotate-current)) scale(0.85);
   }
 }
 

@@ -8,8 +8,7 @@ import NewsletterForm from "./NewsletterForm";
 import styles from "./newsletter.module.scss";
 
 // Position and width are percentages of the stage. Images with a phone
-// layout appear on smaller screens. Images enter horizontally only, from the
-// nearest side (see getSlideInOffset).
+// layout appear on smaller screens.
 const COLLAGE_IMAGES = [
   {
     src: "/images/newsletter/newsletter-1.jpg",
@@ -93,21 +92,6 @@ const COLLAGE_IMAGES = [
   },
 ] as const;
 
-// Horizontal entrance offset, as a percentage of the image's own width: enough
-// to start fully outside the stage on the side the image is closer to.
-function getSlideInOffset(left: number, width: number): string {
-  const offStage = 20;
-
-  if (left + width / 2 < 50) {
-    return `${-((left + width) / width) * 100 - offStage}%`;
-  }
-  return `${((100 - left) / width) * 100 + offStage}%`;
-}
-
-// Extra turn (degrees) an image spins through while sliding in; 0 slides it in
-// without spinning. Cycled across the images so only some of them rotate.
-const SPIN_IN = [-30, 0, 20, 0, -20, 35, 0, 25] as const;
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("NewsletterPage");
 
@@ -147,15 +131,9 @@ export default async function NewsletterPage() {
                   "--phone-width": image.phone.width,
                   "--phone-rotate": `${image.phone.rotate}deg`,
                 }),
-                "--from-x": getSlideInOffset(image.left, image.width),
-                "--phone-from-x":
-                  "phone" in image
-                    ? getSlideInOffset(image.phone.left, image.phone.width)
-                    : undefined,
                 "--index": index,
                 // Thank-you bow leans each photo further the way it already tilts.
                 "--bow-direction": image.rotate < 0 ? -1 : 1,
-                "--spin-in": `${SPIN_IN[index % SPIN_IN.length]}deg`,
               } as CSSProperties
             }
           />
