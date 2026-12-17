@@ -40,8 +40,6 @@ export default async function SiteFooter() {
         </p>
         <p className={`${styles.upper} type-mono`}>{t("tagline")}</p>
         <p className="type-mono">
-          {t("inquiries")}
-          <br />
           <a href={`mailto:${inquiryEmail}`} className={styles.link}>
             {inquiryEmail}
           </a>

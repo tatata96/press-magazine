@@ -43,7 +43,6 @@
   },
   "SiteFooter": {
     "byline": "A magazine by <link>September</link>",
-    "inquiries": "For Inquiries:",
     "location": "Istanbul / Worldwide",
     "privacy": "privacy",
     "shippingAndReturns": "shipping & returns",
@@ -365,5 +364,8 @@
       "PENDING_FULFILLMENT": "Pending",
       "RESTOCKED": "Restocked"
     }
+  },
+  "StickersPage": {
+    "heading": "Sticker pack"
   }
 }

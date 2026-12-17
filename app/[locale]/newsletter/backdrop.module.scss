@@ -1,0 +1,13 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+// One photo filling the page, in greys.
+.fullPhoto {
+  object-fit: cover;
+  filter: grayscale(1);
+}
