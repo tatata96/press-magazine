@@ -3,14 +3,14 @@
 import {useState} from "react";
 import type {CSSProperties, ReactNode} from "react";
 import Backdrop from "./Backdrop";
-import Newsletter3Controls from "./Newsletter3Controls";
+import NewsletterControls from "./NewsletterControls";
 import {DEFAULT_SETTINGS, readableOn} from "./settings";
 import type {Settings} from "./settings";
-import styles from "./newsletter3.module.scss";
+import styles from "./stage.module.scss";
 
 // THROWAWAY: holds the review settings and applies them as CSS variables, so the
 // server-rendered page content can stay a server component.
-export default function Newsletter3Stage({
+export default function NewsletterStage({
   children,
   backdropWord,
 }: {
@@ -46,7 +46,7 @@ export default function Newsletter3Stage({
         photo={settings.photo}
       />
       {children}
-      <Newsletter3Controls
+      <NewsletterControls
         settings={settings}
         onChange={setSettings}
         onReset={() => setSettings(DEFAULT_SETTINGS)}

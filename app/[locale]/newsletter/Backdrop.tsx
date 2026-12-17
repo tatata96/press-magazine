@@ -3,7 +3,7 @@ import styles from "./backdrop.module.scss";
 import {FULL_PHOTOS} from "./settings";
 import type {BackgroundId} from "./settings";
 
-// THROWAWAY: background directions for the /newsletter3 review panel. Pure
+// THROWAWAY: background directions for the /newsletter review panel. Pure
 // decoration, so everything here is aria-hidden. Delete the ones not chosen.
 
 const PHOTOS = [

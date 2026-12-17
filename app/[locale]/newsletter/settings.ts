@@ -1,5 +1,5 @@
-// THROWAWAY: review settings for the /newsletter3 controls. Delete with
-// Newsletter3Controls once the values are chosen and hard-coded in the SCSS.
+// THROWAWAY: review settings for the /newsletter controls. Delete with
+// NewsletterControls once the values are chosen and hard-coded in the SCSS.
 export const BACKGROUNDS = [
   {id: "none", label: "None (white)"},
   {id: "board", label: "Cardboard and tape"},

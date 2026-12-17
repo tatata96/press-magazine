@@ -20,15 +20,22 @@
   }
 }
 
-// The stack of bands: the Letter band on top, then the form bands, all the same
-// width and centred.
+// One white card holds the heading and the whole form.
 .stack {
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--band-gap);
+  align-items: stretch;
+  width: min(100% - 32px, var(--band-width));
+  margin-inline: auto;
+  padding: 18px var(--band-side);
+  background: #fff;
+  color: #111;
+  // The fields take the card's colour instead of sitting on it as white boxes.
+  --background: #fff;
+  --field-border: #111;
+  --field-label: color-mix(in srgb, #111 72%, #fff);
 }
 
 .headBand,
@@ -36,22 +43,19 @@
 .stack form > :nth-child(2),
 .stack form > :nth-child(3),
 .stack form > :nth-child(5) {
-  width: min(100% - 32px, var(--band-width));
-  padding: 18px var(--band-side);
-  background: var(--band);
-  box-shadow: 0 2px 6px rgb(0 0 0 / var(--shadow-alpha));
-  color: var(--foreground);
-  // The fields draw their background, underline and label from these, so the
-  // inputs take the band's colour instead of sitting on it as white boxes. The
-  // label is the text colour eased toward the band so it stays secondary.
-  --background: var(--band);
-  --field-border: var(--foreground);
-  --field-label: color-mix(in srgb, var(--foreground) 72%, var(--band));
+  position: relative;
+  width: 100%;
+  padding: 18px 0;
+}
+
+// Field errors are overlaid just below their field's box, so the space after
+// the field must hold a one-line message instead of colliding with the next row.
+.stack form > :nth-child(2),
+.stack form > :nth-child(3) {
+  margin-bottom: 36px;
 }
 
 .headBand {
-  --band: var(--band-head);
-  --foreground: var(--fg-head);
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -101,49 +105,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--band-gap);
+  gap: 0;
   width: 100%;
   max-width: none;
-}
-
-.stack form > :nth-child(1) {
-  --band: var(--band-name);
-  --foreground: var(--fg-name);
-}
-
-.stack form > :nth-child(2) {
-  --band: var(--band-email);
-  --foreground: var(--fg-email);
-}
-
-.stack form > :nth-child(3) {
-  --band: var(--band-country);
-  --foreground: var(--fg-country);
-}
-
-.stack form > :nth-child(5) {
-  --band: var(--band-submit);
-  --foreground: var(--fg-submit);
-  margin-top: 0;
 }
 
 // Errors and the empty live region: keep the message on a plain slip, and no
 // stray gap when it is empty.
 .stack form > :nth-child(6) {
-  width: min(100% - 32px, var(--band-width));
-  padding: 0 clamp(16px, 6vw, 80px);
+  width: 100%;
+  padding: 0;
 }
 
 .stack form > :nth-child(6):empty {
   margin-top: 0;
   padding: 0;
-}
-
-// Thank-you message: a paper slip under the heading band.
-.stack > :last-child:not(form):not(.headBand) {
-  align-self: center;
-  width: min(100% - 32px, 560px);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
 }
 
 // Load: the whole stack is printed out like one receipt, fed top to bottom in

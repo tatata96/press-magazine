@@ -29,11 +29,11 @@ const SLIDERS: {
   {key: "logoSize", label: "Logo size", min: 24, max: 96, step: 2, unit: "px"},
 ];
 
-// THROWAWAY: review panel for the newsletter3 look. Collapsed to one button,
+// THROWAWAY: review panel for the newsletter look. Collapsed to one button,
 // like the footer controls, and opened on click. Bottom left, since the footer
 // controls own the bottom right. Changes apply live; nothing is saved, so copy
 // the config before leaving the page.
-export default function Newsletter3Controls({
+export default function NewsletterControls({
   settings,
   onChange,
   onReset,
@@ -127,7 +127,7 @@ export default function Newsletter3Controls({
             Reset
           </button>
           <CopyConfigButton
-            source="Newsletter3 controls"
+            source="Newsletter controls"
             values={settings}
             className={styles.button}
           />
