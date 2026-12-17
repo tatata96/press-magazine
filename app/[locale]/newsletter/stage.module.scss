@@ -146,6 +146,19 @@
   padding: 0;
 }
 
+// Thank-you message: replaces the form, centred in the card under the heading.
+// The signup tagline no longer applies, so it is hidden.
+.stack > :last-child:not(form):not(.headBand) {
+  align-self: center;
+  width: 100%;
+  max-width: 560px;
+  padding: 72px 0 56px;
+}
+
+.stack:has(> :last-child:not(form):not(.headBand)) .lead {
+  display: none;
+}
+
 // Load: the whole stack is printed out like one receipt, fed top to bottom in
 // small steps. Plays once; skipped when motion is reduced.
 @keyframes print-out {
