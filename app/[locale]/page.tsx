@@ -52,7 +52,7 @@ export default async function Home() {
                 alt={metadata("siteName")}
                 width={2660}
                 height={3815}
-                sizes="(min-width: 768px) 480px, 66vw"
+                sizes="(min-width: 768px) 576px, 95vw"
                 priority
               />
             </CoverSheen>

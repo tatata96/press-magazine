@@ -49,10 +49,10 @@
 // Starts about two thirds of the way down the wordmark.
 .cover {
   // Fits short phone screens, so all of the cover can be seen closing.
-  --cover-max-inline: min(66vw, 36svh);
+  --cover-max-inline: min(79.2vw, 43.2svh);
 
   @media (max-width: 767px) {
-    --cover-max-inline: min(79.2vw, 43.2svh);
+    --cover-max-inline: min(95vw, 51.8svh);
   }
 
   // How much of the cover has closed, from 0 to 1.
@@ -84,7 +84,7 @@
 // whole cover can be seen.
 .coverImage {
   display: block;
-  width: min(var(--cover-max-inline), 480px);
+  width: min(var(--cover-max-inline), 576px);
   height: auto;
   // The outline the closing edge sits on.
   outline: 1px solid var(--foreground);

@@ -12,12 +12,12 @@ gsap.registerPlugin(ScrollTrigger);
 const GAP_PX = 64;
 // How far the cover moves up for each pixel scrolled while it closes, from 0 (stays put)
 // to under 1. Higher takes longer to close, and ends higher on the screen.
-const DRIFT = 0.5;
+const DRIFT = 0.3;
 // Less on phones, where more drift carries the cover up over PRESS and takes longer.
 const PHONE_DRIFT = 0.15;
 // How far through the scroll the cover is fully closed, from 0 to 1. PRESS lands at 1, so
 // the rest of the way is its own. Lower makes the cover disappear sooner.
-const CLOSED_BY = 0.55;
+const CLOSED_BY = 1;
 // Phones close the cover all the way through instead. Its edge then rises at the speed of
 // the photos under it; closing sooner would open a blank space to scroll through.
 const PHONE_CLOSED_BY = 1;
