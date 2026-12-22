@@ -27,6 +27,9 @@ export function AccountNavLinks({
             <li key={item.href}>
               <Link
                 href={item.href}
+                // A session can expire while this page is open; a prefetch would then run the
+                // sign-in or refresh redirect before the visitor has chosen to go anywhere.
+                prefetch={false}
                 className={`${styles.navLink}${isCurrent ? ` ${styles.navLinkCurrent}` : ""}`}
                 aria-current={isCurrent ? "page" : undefined}
               >

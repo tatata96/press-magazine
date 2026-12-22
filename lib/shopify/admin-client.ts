@@ -4,6 +4,8 @@ import "server-only";
 // only offers when the app and the store belong to the same organization.
 // https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant
 
+import {fetchWithTimeout} from "@/lib/http/fetch-with-timeout";
+
 const ADMIN_API_VERSION = "2026-07";
 const MYSHOPIFY_DOMAIN = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/;
 // Refresh slightly early so a token never expires mid-request.
@@ -68,7 +70,7 @@ function readConfig() {
 async function requestAccessToken(): Promise<CachedToken> {
   const {storeDomain, clientId, clientSecret} = readConfig();
 
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     `https://${storeDomain}/admin/oauth/access_token`,
     {
       method: "POST",
@@ -141,7 +143,7 @@ export async function adminGraphQL<Data>(
   const {storeDomain} = readConfig();
   const accessToken = await getAccessToken();
 
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     `https://${storeDomain}/admin/api/${ADMIN_API_VERSION}/graphql.json`,
     {
       method: "POST",
