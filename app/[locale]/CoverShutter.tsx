@@ -4,23 +4,27 @@ import gsap from "gsap";
 import {ScrollTrigger} from "gsap/ScrollTrigger";
 import {useEffect, useRef} from "react";
 import type {ReactNode} from "react";
+import {COVER_TUNING_EVENT, coverTuning} from "./cover-tuning";
 import styles from "./cover-home.module.scss";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Between the cover's closing edge and the photos that follow it up.
-const GAP_PX = 64;
-// How far the cover moves up for each pixel scrolled while it closes, from 0 (stays put)
-// to under 1. Higher takes longer to close, and ends higher on the screen.
-const DRIFT = 0.3;
-// Less on phones, where more drift carries the cover up over PRESS and takes longer.
+// Phones close the cover all the way through. Its edge then rises at the speed of the
+// photos under it; closing sooner would open a blank space to scroll through.
 const PHONE_DRIFT = 0.15;
-// How far through the scroll the cover is fully closed, from 0 to 1. PRESS lands at 1, so
-// the rest of the way is its own. Lower makes the cover disappear sooner.
-const CLOSED_BY = 1;
-// Phones close the cover all the way through instead. Its edge then rises at the speed of
-// the photos under it; closing sooner would open a blank space to scroll through.
 const PHONE_CLOSED_BY = 1;
+
+// Closing is linear with the scroll until `snapFrom`, then the rest happens in a quick ease-out.
+const withSnap = (closing: number) => {
+  const {snapFrom, snapPower} = coverTuning;
+
+  if (closing <= snapFrom) {
+    return closing;
+  }
+  const t = (closing - snapFrom) / (1 - snapFrom);
+
+  return snapFrom + (1 - snapFrom) * (1 - (1 - t) ** snapPower);
+};
 
 type CoverShutterProps = {
   children: ReactNode;
@@ -43,20 +47,32 @@ export default function CoverShutter({children, className}: CoverShutterProps) {
     }
 
     const phone = window.matchMedia("(max-width: 767px)");
-    const getDrift = () => (phone.matches ? PHONE_DRIFT : DRIFT);
+    const getDrift = () => (phone.matches ? PHONE_DRIFT : coverTuning.drift);
     // How far the first screen is held, which is also where PRESS lands.
     const getTravel = () => cover.offsetHeight / (1 - getDrift());
 
-    const getClosedBy = () => (phone.matches ? PHONE_CLOSED_BY : CLOSED_BY);
+    const getClosedBy = () => (phone.matches ? PHONE_CLOSED_BY : coverTuning.closedBy);
+
+    // Extra scroll after the cover has closed: the line stays, then narrows to nothing.
+    const getLineScroll = () => coverTuning.lineHold + coverTuning.lineShrink;
 
     const close = (progress: number) => {
       const isHeld = getComputedStyle(held).position === "sticky";
+      const travel = getTravel();
+      const scrolled = progress * (travel + getLineScroll());
+      const closedAt = travel * getClosedBy();
+      const shrinkFrom = closedAt + coverTuning.lineHold;
+      const line = Math.min(Math.max((scrolled - shrinkFrom) / Math.max(coverTuning.lineShrink, 1), 0), 1);
 
-      cover.style.setProperty("--closed", String(isHeld ? Math.min(progress / getClosedBy(), 1) : 0));
+      cover.style.setProperty("--closed", String(isHeld ? withSnap(Math.min(scrolled / closedAt, 1)) : 0));
+      // Once closed, only the line is left: the clip's allowance would still show the image's outline.
+      cover.toggleAttribute("data-shut", isHeld && scrolled >= closedAt);
+      cover.style.setProperty("--line", String(isHeld ? 1 - line : 1));
+      // The cover drifts while it closes, then the line stays put while the photos pass under it.
       cover.style.translate = isHeld
-        ? `0 ${-progress * getTravel() * getDrift()}px`
+        ? `0 ${-Math.min(scrolled, travel) * getDrift()}px`
         : "";
-      cover.style.visibility = isHeld && progress >= getClosedBy() ? "hidden" : "";
+      cover.style.visibility = isHeld && line >= 1 ? "hidden" : "";
     };
 
     const trigger = ScrollTrigger.create({
@@ -93,15 +109,19 @@ export default function CoverShutter({children, className}: CoverShutterProps) {
         Math.min(...photos.map(({top}) => top)) -
         content.getBoundingClientRect().top;
 
-      track.style.height = `${held.offsetHeight + travel}px`;
-      // Where the photos start, from the top of the held screen.
-      const startTop = coverTop + cover.offsetHeight + GAP_PX;
+      const lineScroll = getLineScroll();
 
-      next.style.marginTop = `${startTop - held.offsetHeight - travel - photosTop}px`;
+      track.style.height = `${held.offsetHeight + travel + lineScroll}px`;
+      // Where the photos start, from the top of the held screen.
+      const startTop = coverTop + cover.offsetHeight + coverTuning.gap;
+
+      next.style.marginTop = `${startTop - held.offsetHeight - travel - lineScroll - photosTop}px`;
       trigger.refresh();
     };
 
     const observer = new ResizeObserver(arrange);
+
+    window.addEventListener(COVER_TUNING_EVENT, arrange);
 
     observer.observe(held);
     observer.observe(cover);
@@ -112,6 +132,7 @@ export default function CoverShutter({children, className}: CoverShutterProps) {
 
     return () => {
       observer.disconnect();
+      window.removeEventListener(COVER_TUNING_EVENT, arrange);
       trigger.kill();
       track.style.height = "";
 

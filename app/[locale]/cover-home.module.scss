@@ -39,6 +39,9 @@
   @media (prefers-reduced-motion: no-preference) {
     position: sticky;
     top: var(--header-height);
+    // The photos rise under the closed line, and stay clickable.
+    z-index: 1;
+    pointer-events: none;
   }
 }
 
@@ -52,7 +55,7 @@
   --cover-max-inline: min(79.2vw, 43.2svh);
 
   @media (max-width: 767px) {
-    --cover-max-inline: min(95vw, 51.8svh);
+    --cover-max-inline: min(79.2vw, 43.2svh);
   }
 
   // How much of the cover has closed, from 0 to 1.
@@ -68,6 +71,10 @@
   clip-path: inset(-24px -24px calc(var(--closed) * 100%));
 }
 
+.cover[data-shut] .window {
+  visibility: hidden;
+}
+
 // The rising edge, so the box stays a box as it closes.
 .cover::after {
   position: absolute;
@@ -77,6 +84,8 @@
   left: -1px;
   height: 2px;
   background: var(--foreground);
+  // Narrows towards the middle once the cover has closed.
+  scale: var(--line, 1) 1;
   content: "";
 }
 

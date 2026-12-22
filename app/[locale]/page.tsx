@@ -11,6 +11,7 @@ import PhotoLane from "./PhotoLane";
 import ScrollHold from "./ScrollHold";
 import ShrinkingWordmark from "./ShrinkingWordmark";
 import CoverShutter from "./CoverShutter";
+import CoverTuningPanel from "./CoverTuningPanel";
 import styles from "./cover-home.module.scss";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -52,7 +53,7 @@ export default async function Home() {
                 alt={metadata("siteName")}
                 width={2660}
                 height={3815}
-                sizes="(min-width: 768px) 576px, 95vw"
+                sizes="(min-width: 768px) 576px, 80vw"
                 priority
               />
             </CoverSheen>
@@ -70,6 +71,7 @@ export default async function Home() {
           </Link>
         </div>
       </ScrollHold>
+      {process.env.NODE_ENV === "development" && <CoverTuningPanel />}
     </main>
   );
 }
