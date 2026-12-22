@@ -1,9 +1,7 @@
 // Values for the cover's scroll motion.
 export const coverTuning = {
-  // Between the cover's closing edge and the photos that follow it up, in px.
+  // Between the closed line and the photos, and between the header's logo and the line, in px.
   gap: 64,
-  // How far the cover moves up for each pixel scrolled while it closes (0 to under 1).
-  drift: 0.3,
   // How far through the scroll the cover is fully closed (0 to 1). Below 1 the edge outruns the photos.
   closedBy: 1,
   // Where the final snap starts, as a share of the closing.

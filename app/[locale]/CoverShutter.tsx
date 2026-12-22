@@ -11,7 +11,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 // Phones close the cover all the way through. Its edge then rises at the speed of the
 // photos under it; closing sooner would open a blank space to scroll through.
-const PHONE_DRIFT = 0.15;
 const PHONE_CLOSED_BY = 1;
 
 // Closing is linear with the scroll until `snapFrom`, then the rest happens in a quick ease-out.
@@ -47,7 +46,23 @@ export default function CoverShutter({children, className}: CoverShutterProps) {
     }
 
     const phone = window.matchMedia("(max-width: 767px)");
-    const getDrift = () => (phone.matches ? PHONE_DRIFT : coverTuning.drift);
+    // How far the cover moves up for each pixel scrolled. It is set so the closed line rests
+    // `gap` below the header's logo, which is also `gap` above the photos that reach it.
+    let drift = 0;
+    const getDrift = () => drift;
+    const measureDrift = () => {
+      const logo = document.querySelector("header img");
+      const header = logo?.closest("header");
+      const logoBottom =
+        logo && header
+          ? logo.getBoundingClientRect().bottom - header.getBoundingClientRect().bottom
+          : 0;
+      // Where the line should rest, from the top of the held screen (just under the header).
+      const lineTop = logoBottom + coverTuning.gap;
+      const distance = Math.max(cover.offsetTop - lineTop, 0);
+
+      drift = Math.min(distance / (distance + cover.offsetHeight), 0.9);
+    };
     // How far the first screen is held, which is also where PRESS lands.
     const getTravel = () => cover.offsetHeight / (1 - getDrift());
 
@@ -98,6 +113,7 @@ export default function CoverShutter({children, className}: CoverShutterProps) {
       }
       // Measured where the cover rests. The refresh below puts the drift back.
       cover.style.translate = "";
+      measureDrift();
 
       const travel = getTravel();
       const coverTop =
