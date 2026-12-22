@@ -189,9 +189,9 @@
     "needsDetails": "Lütfen önce bilgilerini tamamla.",
     "checkoutUnavailable": "Ödeme henüz kullanılamıyor.",
     "paymentMethods": "Kabul edilen ödeme yöntemleri",
-    "signInHeading": "Ödeme için giriş yap",
-    "signInBody": "Hesap olmadan göz atabilir ve sepetini doldurabilirsin. Ödeme için e-postanla giriş yap: sana tek kullanımlık bir kod göndeririz, hatırlaman gereken bir şifre yok.",
-    "signIn": "Giriş yap"
+    "signInHeading": "Ödemeye devam et",
+    "signInBody": "E-posta adresine göndereceğimiz tek kullanımlık kodla giriş yapabilirsin. Şifre gerekmez.",
+    "signIn": "E-postayla giriş yap"
   },
   "NewsletterPage": {
     "heading": "Bülten",

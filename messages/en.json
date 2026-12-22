@@ -188,9 +188,9 @@
     "needsDetails": "Please complete your details first.",
     "checkoutUnavailable": "Checkout is not available yet.",
     "paymentMethods": "Accepted payment methods",
-    "signInHeading": "Sign in to check out",
-    "signInBody": "You can browse and fill your cart without an account. To check out, sign in with your email: we send you a one-time code, so there is no password to remember.",
-    "signIn": "Sign in"
+    "signInHeading": "Continue to checkout",
+    "signInBody": "We’ll email you a one-time code to sign in. No password needed.",
+    "signIn": "Sign in with email"
   },
   "NewsletterPage": {
     "heading": "Newsletter",
