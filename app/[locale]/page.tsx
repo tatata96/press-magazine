@@ -8,6 +8,7 @@ import {getPageMetadata} from "@/lib/seo";
 import {HOME_PHOTOS} from "./home-photos";
 import homeStyles from "./home.module.scss";
 import PhotoLane from "./PhotoLane";
+import RevealText from "./RevealText";
 import ScrollHold from "./ScrollHold";
 import ShrinkingWordmark from "./ShrinkingWordmark";
 import CoverShutter from "./CoverShutter";
@@ -63,7 +64,7 @@ export default async function Home() {
         <div className={homeStyles.page}>
           <PhotoLane releaseNote={page("releaseNote")} />
           <p className={homeStyles.text}>
-            {about.rich("what.body", {b: (chunks) => chunks})}
+            <RevealText text={String(about.raw("what.body")).replace(/<\/?b>/g, "")} />
           </p>
           <Link href="/newsletter" className={`${homeStyles.link} type-mono`}>
             {home("newsletter")} <span aria-hidden="true">→</span>

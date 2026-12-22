@@ -58,11 +58,14 @@ export default function ScrollHold({
       held.style.position = "";
       held.style.top = "";
       delete held.dataset.hold;
+      held.style.removeProperty("--hold-progress");
     };
 
     // Tells the photo loop's styles whether the content has reached its place.
     const markHold = () => {
       if (holdPixels > 0) {
+        // Lets content, such as text that reads in as the loop moves, follow the hold.
+        held.style.setProperty("--hold-progress", String(getOffset() / holdPixels));
         // A pixel of slack, as scroll positions can be fractions.
         const isWaiting = track.getBoundingClientRect().top > holdTop + 1;
 

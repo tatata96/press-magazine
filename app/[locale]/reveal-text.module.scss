@@ -1,0 +1,17 @@
+$unread: #9a9a9a;
+
+.word {
+  // How far this word has been read: 0 before its turn, 1 once its turn is over.
+  --read: clamp(
+    0,
+    calc(var(--hold-progress, 1) * var(--count) - var(--index)),
+    1
+  );
+
+  color: color-mix(in srgb, currentColor calc(var(--read) * 100%), $unread);
+}
+
+.text {
+  // The count is set on the wrapper; words inherit it.
+  display: inline;
+}
