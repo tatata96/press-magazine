@@ -23,7 +23,7 @@
   "LandingMap": {
     "shopButton": "Mağaza",
     "headline": [
-      "Doğu ile Batı arasında;",
+      "Doğu ile Batı,",
       "geçmiş ile gelecek,",
       "yerel ile küresel,",
       "ışık ile gölge arasında."
@@ -197,6 +197,7 @@
     "heading": "Bülten",
     "lead": "PRESS’ten haftalık seçkiler e-posta kutunda.",
     "body": "PRESS’ten haftalık seçkiler e-posta kutunda.",
+    "photoCredit": { "label": "Photography", "name": "JOHAN SANDBERG" },
     "signupTitle": "Bültenimize kaydol",
     "metaTitle": "Bülten",
     "metaDescription": "PRESS’ten haftalık seçkiler e-posta kutunda."

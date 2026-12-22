@@ -23,6 +23,21 @@
   }
 }
 
+// The backdrop photo's credit, in the bottom-right corner of the photo.
+.credit {
+  position: absolute;
+  z-index: 2;
+  bottom: 16px;
+  right: 16px;
+  margin: 0;
+  color: #fff;
+
+  @media (min-width: 768px) {
+    bottom: 24px;
+    right: 24px;
+  }
+}
+
 // One white card holds the heading and the whole form.
 .stack {
   position: relative;

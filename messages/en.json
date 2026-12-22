@@ -23,8 +23,8 @@
   "LandingMap": {
     "shopButton": "Get the print edition",
     "headline": [
-      "Between East and West;",
-      "between past and future,",
+      "Between East and West,",
+      "past and future,",
       "local and global,",
       "light and shadow."
     ],
@@ -196,6 +196,7 @@
     "heading": "Newsletter",
     "lead": "A weekly selection from PRESS, delivered to your inbox.",
     "body": "A weekly selection from PRESS, delivered to your inbox.",
+    "photoCredit": { "label": "Photography", "name": "JOHAN SANDBERG" },
     "signupTitle": "Sign up for our newsletter",
     "metaTitle": "Newsletter",
     "metaDescription": "A weekly selection from PRESS, delivered to your inbox."
