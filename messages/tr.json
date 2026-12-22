@@ -18,7 +18,7 @@
   "HomeStage": {
     "issue": "Sayı 01",
     "about": "İstanbul'da hazırlanan,\nSeptember'dan bir dergi.",
-    "newsletter": "Ücretsiz bültene katılın."
+    "newsletter": "Bülten"
   },
   "LandingMap": {
     "shopButton": "Mağaza",
@@ -129,7 +129,7 @@
     "addError": "Sepete eklenemedi. Lütfen tekrar dene.",
     "metaTitle": "Mağaza",
     "metaDescription": "Press'e basılı olarak abone ol. Her satın alma tek bir sayı içindir; ödeme tek seferliktir ve otomatik olarak yenilenmez.",
-    "sectionLabel": "PRESS Sayı 01",
+    "sectionLabel": "Sayı",
     "coverAlt": "PRESS Sayı 01 kapağı",
     "coverPlaceholder": "Kapak — Sayı 01",
     "priceNote": "Tek seferlik ödeme",
@@ -146,17 +146,15 @@
     "plans": {
       "digital": {
         "name": "Dijital – 1 Sayı",
-        "title": "Dijital Edisyon,",
-        "titleAccent": "tek sayı.",
-        "note": "Dijital PDF sayı ve e-posta bülteni dahildir. Otomatik yenileme yoktur."
+        "note": "PRESS Sayı 01’i satın aldığında haftalık e-posta bültenimize de kaydolursun. Ödeme tek seferliktir. Kargo ücreti fiyata dahil değildir."
       },
       "print": {
         "name": "Basılı Edisyon – 1 Sayı",
-        "title": "Basılı Edisyon,",
-        "titleAccent": "tek sayı.",
-        "note": "Basılı sayı ve e-posta bülteni dahildir. Otomatik yenileme yoktur.\nKargo ücreti dahil değildir."
+        "note": "PRESS Sayı 01’i satın aldığında haftalık e-posta bültenimize de kaydolursun. Ödeme tek seferliktir. Kargo ücreti fiyata dahil değildir."
       }
-    }
+    },
+    "title": "PRESS",
+    "titleAccent": "Sayı 01"
   },
   "CheckoutPage": {
     "metaTitle": "Siparişini gözden geçir",

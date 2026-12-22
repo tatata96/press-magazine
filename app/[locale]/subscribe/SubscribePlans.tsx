@@ -13,8 +13,6 @@ export type Plan = {
   id: string;
   image: string | null;
   name: string;
-  title: string;
-  titleAccent: string;
   price: string | null;
   /** Shopify variant to add to the cart; null when unavailable or not loaded. */
   variantId: string | null;
@@ -25,6 +23,8 @@ type SubscribePlansProps = {
   plans: Plan[];
   specs: {id: string; label: string; value: string}[];
   copy: {
+    title: string;
+    titleAccent: string;
     sectionLabel: string;
     coverAlt: string;
     coverPlaceholder: string;
@@ -95,7 +95,7 @@ export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps
       <section className={styles.details} aria-labelledby="subscribe-heading">
         <div className={styles.titleRow}>
           <h1 id="subscribe-heading" className={styles.heading}>
-            {selected.title} <em>{selected.titleAccent}</em>
+            {copy.title} <em>{copy.titleAccent}</em>
           </h1>
           <p className={`type-mono ${styles.sectionLabel}`}>
             <span aria-hidden="true">(01)&ensp;</span>

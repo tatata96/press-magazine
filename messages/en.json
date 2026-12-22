@@ -18,10 +18,10 @@
   "HomeStage": {
     "issue": "Issue 01",
     "about": "A magazine by September,\nmade in Istanbul.",
-    "newsletter": "Join the free newsletter."
+    "newsletter": "Newsletter"
   },
   "LandingMap": {
-    "shopButton": "Get your print edition",
+    "shopButton": "Get the print edition",
     "headline": [
       "Between East and West;",
       "between past and future,",
@@ -128,7 +128,7 @@
     "addError": "We could not add this to your cart. Please try again.",
     "metaTitle": "Shop",
     "metaDescription": "Subscribe to Press in print. Each purchase is for one issue, as a one-time payment with no automatic renewal.",
-    "sectionLabel": "PRESS Issue 01",
+    "sectionLabel": "The issue",
     "coverAlt": "Cover of PRESS Issue 01",
     "coverPlaceholder": "Cover — Issue 01",
     "priceNote": "One-time payment",
@@ -145,17 +145,15 @@
     "plans": {
       "digital": {
         "name": "Digital – 1 Issue",
-        "title": "Digital Edition,",
-        "titleAccent": "one issue.",
-        "note": "Includes the digital PDF issue and the email newsletter. No automatic renewal."
+        "note": "When you buy PRESS Issue 01, you’ll also be signed up for our weekly email newsletter. This is a one-time purchase. Shipping is not included."
       },
       "print": {
         "name": "Print Edition – 1 Issue",
-        "title": "Print Edition,",
-        "titleAccent": "one issue.",
-        "note": "Includes the print issue and the email newsletter. No automatic renewal.\nShipping cost is not included."
+        "note": "When you buy PRESS Issue 01, you’ll also be signed up for our weekly email newsletter. This is a one-time purchase. Shipping is not included."
       }
-    }
+    },
+    "title": "PRESS",
+    "titleAccent": "Issue 01"
   },
   "CheckoutPage": {
     "metaTitle": "Review your order",

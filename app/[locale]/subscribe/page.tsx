@@ -31,8 +31,6 @@ export default async function SubscribePage() {
       id,
       image: product?.imageUrl ?? null,
       name: t(`plans.${id}.name`),
-      title: t(`plans.${id}.title`),
-      titleAccent: t(`plans.${id}.titleAccent`),
       price: product ? formatMoney(product.price, locale) : null,
       variantId: product?.availableForSale ? product.variantId : null,
       note: t(`plans.${id}.note`),
@@ -48,6 +46,8 @@ export default async function SubscribePage() {
         value: t(`specs.${id}.value`),
       }))}
       copy={{
+        title: t("title"),
+        titleAccent: t("titleAccent"),
         sectionLabel: t("sectionLabel"),
         coverAlt: t("coverAlt"),
         coverPlaceholder: t("coverPlaceholder"),
