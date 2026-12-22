@@ -13,8 +13,9 @@ export default async function Header() {
     { label: t("newsletter"), href: "/newsletter" },
     { label: t("subscribe"), href: "/subscribe" },
     // Always shown: the page itself sends signed-out visitors to sign in, so the header
-    // needs no session read and every page stays prerenderable.
-    { label: t("account"), href: "/account" },
+    // needs no session read and every page stays prerenderable. Not prefetched: the request
+    // can end in a sign-in or session-refresh redirect, which only a real click should start.
+    { label: t("account"), href: "/account", prefetch: false as const },
   ];
 
   return (

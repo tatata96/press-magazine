@@ -33,7 +33,22 @@ export default function proxy(request: NextRequest) {
   return getAccountRedirect(request) ?? handleI18nRouting(request);
 }
 
+// Matchers must be static literals (no shared constants), so the locales are spelled out here;
+// keep them in step with routing.
+// The account guard must not run for link prefetches: following its redirect would call
+// /api/auth/login (replacing a sign-in in progress) or /api/auth/refresh (renewing the session,
+// which may rotate the refresh token) just because a link was visible or hovered. Prefetches of
+// account pages therefore skip the proxy; the page's own guard still protects the real request.
 export const config = {
-  // Skip Next.js internals and files with an extension (images, fonts, etc.).
-  matcher: "/((?!api|_next|.*\\..*).*)",
+  matcher: [
+    // Everything except Next.js internals, files with an extension, and account pages.
+    {source: "/((?!api|_next|(?:en|tr)/account(?:/|$)|.*\\..*).*)"},
+    {
+      source: "/:locale(en|tr)/account/:path*",
+      missing: [
+        {type: "header", key: "next-router-prefetch"},
+        {type: "header", key: "purpose", value: "prefetch"},
+      ],
+    },
+  ],
 };
