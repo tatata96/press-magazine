@@ -1,6 +1,4 @@
-// Values for the cover's scroll motion. Mutable so CoverTuningPanel can adjust them live.
-export const COVER_TUNING_EVENT = "cover-tuning";
-
+// Values for the cover's scroll motion.
 export const coverTuning = {
   // Between the cover's closing edge and the photos that follow it up, in px.
   gap: 64,
@@ -16,11 +14,4 @@ export const coverTuning = {
   lineHold: 150,
   // Scroll, in px, it takes to narrow from both ends to nothing.
   lineShrink: 200,
-};
-
-export type CoverTuningKey = keyof typeof coverTuning;
-
-export const setCoverTuning = (key: CoverTuningKey, value: number) => {
-  coverTuning[key] = value;
-  window.dispatchEvent(new Event(COVER_TUNING_EVENT));
 };

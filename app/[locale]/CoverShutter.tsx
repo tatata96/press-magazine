@@ -4,7 +4,7 @@ import gsap from "gsap";
 import {ScrollTrigger} from "gsap/ScrollTrigger";
 import {useEffect, useRef} from "react";
 import type {ReactNode} from "react";
-import {COVER_TUNING_EVENT, coverTuning} from "./cover-tuning";
+import {coverTuning} from "./cover-tuning";
 import styles from "./cover-home.module.scss";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -121,8 +121,6 @@ export default function CoverShutter({children, className}: CoverShutterProps) {
 
     const observer = new ResizeObserver(arrange);
 
-    window.addEventListener(COVER_TUNING_EVENT, arrange);
-
     observer.observe(held);
     observer.observe(cover);
 
@@ -132,7 +130,6 @@ export default function CoverShutter({children, className}: CoverShutterProps) {
 
     return () => {
       observer.disconnect();
-      window.removeEventListener(COVER_TUNING_EVENT, arrange);
       trigger.kill();
       track.style.height = "";
 

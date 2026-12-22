@@ -11,7 +11,6 @@ import PhotoLane from "./PhotoLane";
 import ScrollHold from "./ScrollHold";
 import ShrinkingWordmark from "./ShrinkingWordmark";
 import CoverShutter from "./CoverShutter";
-import CoverTuningPanel from "./CoverTuningPanel";
 import styles from "./cover-home.module.scss";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -71,7 +70,6 @@ export default async function Home() {
           </Link>
         </div>
       </ScrollHold>
-      {process.env.NODE_ENV === "development" && <CoverTuningPanel />}
     </main>
   );
 }
