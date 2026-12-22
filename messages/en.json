@@ -46,7 +46,12 @@
     "location": "Istanbul / Worldwide",
     "privacy": "privacy",
     "shippingAndReturns": "shipping & returns",
-    "address": ["September", "Bade Sokak No. 1 Etiler, Beşiktaş", "İstanbul", "Türkiye"],
+    "address": [
+      "September",
+      "Bade Sokak No. 1 Etiler, Beşiktaş",
+      "İstanbul",
+      "Türkiye"
+    ],
     "tagline": "Culture, Art, Fashion",
     "sectionAbout": "About",
     "sectionTeam": "Team",
@@ -65,56 +70,53 @@
     "hero": {
       "tagline": ["A magazine", "by September"],
       "issue": "Issue 01",
-      "description": "An earth-culture publication by September Company, based in Istanbul. Explore the framework of the first issue."
+      "description": "A magazine published in Istanbul by September Company, with a view of culture that spans the globe. Explore our first issue."
     },
     "what": {
       "heading": "What?",
-      "body": "<b>Press</b> was founded with the ambition of becoming a global cultural platform based in Istanbul, aimed at being a publication of earth-culture. Between East and West; between past and future, local and global, light and shadow. It is a magazine that aims to be the spirit of the time, holding a mirror to the moments and details of the transition between the traditional and the radical."
+      "body": "Founded in Istanbul, <b>PRESS</b> is an independent magazine with the ambition to become a global platform for culture. It moves between East and West, past and future, local and global, light and shadow. In the moments and details that mark the passage from tradition to radical expression, PRESS looks for the spirit of the times."
     },
     "where": {
       "heading": "Where?",
       "paragraphs": [
-        "Physically in Istanbul, and wherever we are. In terms of content, all around the world…",
-        "Beyond digital platforms, it is available in print in Istanbul, Paris, Milan, London, Berlin, and New York."
+        "Made in Istanbul, with stories from around the world. PRESS is available online and in print in Istanbul, Paris, Milan, London, Berlin and New York."
       ]
     },
     "when": {
       "heading": "When?",
-      "body": "The first issue arrives in November 2026. On shelves twice a year. Its carefully curated selections will reach subscribers via weekly newsletters, while daily content will be published on Instagram."
+      "body": "PRESS is published twice a year. We send a weekly selection to our newsletter subscribers and share stories daily on Instagram."
     },
     "how": {
       "heading": "How?",
-      "lead": "As it should be; effortless, natural, intellectual.",
-      "body": "To create a cultural memory, we have planned an entity that brings together the local and the global across fields such as fashion, art, sports, music, cinema, literature, and architecture, prioritizing aesthetic concerns and shaping itself as an artistic object. In this sense, Press is a construction of character, a way of thinking.",
+      "lead": "Effortless, natural, intellectually curious.",
+      "body": "Across fashion, art, sport, music, film, literature and architecture, we bring local and global perspectives together to build a record of the culture around us. We think of PRESS as both a way of looking at the world and an object designed to be kept.",
       "notes": [
-        "We bring the light of the Mediterranean, the layered intelligence of Istanbul, and the aesthetic language of the contemporary world onto the same page.",
-        "Press is a publication that interprets trends rather than just recording them. Without excluding popular culture, it seeks to understand it without surrendering to it, leaving notes for the future.",
-        "It places art at its center without becoming sterile. It is intellectual, yet neither inaccessible nor boring.",
-        "It is an aesthetic ecosystem for advertisers.",
-        "It is also a sterile platform for creators. Because this space is free. It is a foundation for production and a new window for photographers, stylists, writers, and artists. We want to be a medium that takes risks, establishes a new language, creates references, and meets on the same page with like-minded people.",
-        "For readers: This magazine is not a guide; it is a companion. It does not tell you what to wear; it helps you decide how to think."
+        "We bring the light of the Mediterranean, Istanbul’s many layers and the visual language of contemporary culture onto the same page.",
+        "We ask what trends reveal about the moment we’re living through. We take popular culture seriously, stay curious about what shapes it and leave a record for the future.",
+        "Art sits at the heart of the magazine. PRESS brings brands into a considered editorial setting and gives photographers, stylists, writers and artists room to experiment. We want to work with people willing to take risks, develop a language of their own and create work that others return to.",
+        "For readers, PRESS is a companion. It invites you to look closely and ask your own questions."
       ]
     },
     "why": {
       "heading": "Why?",
-      "lead": "Because why not?",
-      "body": "To offer the qualified spaces we need for a higher quality of life, and to make inspiring stories more visible and permanent—both for those who create them and those who read them."
+      "lead": "Why not?",
+      "body": "To give cultural work more room to be seen and to help stories that inspire us find a lasting place in the lives of the people who make them and the people who read them."
     },
     "who": {
       "heading": "Who?",
       "paragraphs": [
-        "We are people who have worked at every level of the publishing industry in Turkey for 25 years, produced publications, developed content, and loved this profession.",
-        "We are crowning the fashion and image agency activities we conduct under September Company with Press."
+        "We’ve spent 25 years working across publishing in Türkiye, making magazines, developing stories and doing work we love.",
+        "PRESS grew out of our work in fashion and image-making at September Company."
       ],
-      "followLabel": "Follow Press on:",
-      "teamLabel": "Team",
+      "followLabel": "Follow PRESS",
       "roles": {
-        "ensarAltun": "Founder, Creative Director",
+        "ensarAltun": "Founder & Creative Director",
         "silaGuven": "Content & Editorial Director",
-        "utkuPalamutcu": "General Coordinator, Fashion Director",
+        "utkuPalamutcu": "General Coordinator & Fashion Director",
         "dogukanKarapinar": "Design Director",
-        "elifSelinUnuvar": "Brand & Project Director"
-      }
+        "elifSelinUnuvar": "Brand & Projects Director"
+      },
+      "teamLabel": "Team"
     }
   },
   "SubscribePage": {
