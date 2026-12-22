@@ -129,9 +129,9 @@
     "addError": "Sepete eklenemedi. Lütfen tekrar dene.",
     "metaTitle": "Mağaza",
     "metaDescription": "Press'e basılı olarak abone ol. Her satın alma tek bir sayı içindir; ödeme tek seferliktir ve otomatik olarak yenilenmez.",
-    "sectionLabel": "Sayı",
-    "coverAlt": "Press N° 31 sayısının kapağı",
-    "coverPlaceholder": "Kapak — Sayı N° 31",
+    "sectionLabel": "PRESS Sayı 01",
+    "coverAlt": "PRESS Sayı 01 kapağı",
+    "coverPlaceholder": "Kapak — Sayı 01",
     "priceNote": "Tek seferlik ödeme",
     "specs": {
       "pages": {
@@ -140,7 +140,7 @@
       },
       "languages": {
         "label": "Diller",
-        "value": "Türkçe / English"
+        "value": "Türkçe / İngilizce"
       }
     },
     "plans": {
@@ -196,12 +196,12 @@
     "signIn": "Giriş yap"
   },
   "NewsletterPage": {
-    "heading": "Mektup",
-    "lead": "Sayılar arasında haberdar kal.",
-    "body": "Özenle seçilmiş içerikler, haftalık bültenimizle gelen kutunda.",
+    "heading": "Bülten",
+    "lead": "PRESS’ten haftalık seçkiler e-posta kutunda.",
+    "body": "PRESS’ten haftalık seçkiler e-posta kutunda.",
     "signupTitle": "Bültenimize kaydol",
     "metaTitle": "Bülten",
-    "metaDescription": "Özenle seçilmiş içerikler, haftalık bültenimizle gelen kutunda."
+    "metaDescription": "PRESS’ten haftalık seçkiler e-posta kutunda."
   },
   "NewsletterForm": {
     "emailLabel": "E-posta",
@@ -212,7 +212,7 @@
     "countryLabel": "Ülke",
     "countryPlaceholder": "Seç",
     "countryInvalid": "Geçerli bir ülke gir.",
-    "submit": "Kaydol",
+    "submit": "Bültene kaydol",
     "nameLabel": "Ad",
     "surnameLabel": "Soyad",
     "consentNotice": "Kaydolarak haftalık Press bültenini e-posta ile almayı kabul etmiş olursun.",

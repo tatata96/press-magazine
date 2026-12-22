@@ -128,9 +128,9 @@
     "addError": "We could not add this to your cart. Please try again.",
     "metaTitle": "Shop",
     "metaDescription": "Subscribe to Press in print. Each purchase is for one issue, as a one-time payment with no automatic renewal.",
-    "sectionLabel": "The issue",
-    "coverAlt": "Cover of Press issue N° 31",
-    "coverPlaceholder": "Cover — Issue N° 31",
+    "sectionLabel": "PRESS Issue 01",
+    "coverAlt": "Cover of PRESS Issue 01",
+    "coverPlaceholder": "Cover — Issue 01",
     "priceNote": "One-time payment",
     "specs": {
       "pages": {
@@ -139,7 +139,7 @@
       },
       "languages": {
         "label": "Languages",
-        "value": "Türkçe / English"
+        "value": "Turkish / English"
       }
     },
     "plans": {
@@ -195,12 +195,12 @@
     "signIn": "Sign in"
   },
   "NewsletterPage": {
-    "heading": "Letter",
-    "lead": "Stay in the loop between issues.",
-    "body": "Carefully curated selections, in your inbox with our weekly newsletter.",
+    "heading": "Newsletter",
+    "lead": "A weekly selection from PRESS, delivered to your inbox.",
+    "body": "A weekly selection from PRESS, delivered to your inbox.",
     "signupTitle": "Sign up for our newsletter",
     "metaTitle": "Newsletter",
-    "metaDescription": "Carefully curated selections, in your inbox with our weekly newsletter."
+    "metaDescription": "A weekly selection from PRESS, delivered to your inbox."
   },
   "NewsletterForm": {
     "emailLabel": "Email",
