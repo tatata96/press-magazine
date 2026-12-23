@@ -49,10 +49,10 @@ export default async function Home() {
             <CoverSheen share={0.6} followSeconds={0.8}>
               <Image
                 className={styles.coverImage}
-                src="/images/metalic-envelope.png"
+                src="/images/cover-no1.jpeg"
                 alt={metadata("siteName")}
-                width={2660}
-                height={3815}
+                width={1173}
+                height={1600}
                 sizes="(min-width: 768px) 576px, 80vw"
                 priority
               />
