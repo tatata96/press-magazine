@@ -1,5 +1,6 @@
 import "server-only";
 
+import {fetchWithTimeout} from "@/lib/http/fetch-with-timeout";
 import {readStoreDomain, ShopifyError} from "./admin-client";
 
 // Server-only Storefront API client. The Headless channel's public token is still kept
@@ -22,7 +23,7 @@ export async function requestShopifyStorefrontGraphQL<Data>(
     );
   }
 
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     `https://${readStoreDomain()}/api/${STOREFRONT_API_VERSION}/graphql.json`,
     {
       method: "POST",

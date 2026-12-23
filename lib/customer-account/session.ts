@@ -69,6 +69,23 @@ export async function readSession(): Promise<CustomerSession | null> {
   return isSession(value) ? value : null;
 }
 
+// For the proxy, which sees the raw cookie before any page renders. Redirecting there sends a
+// real 307, so a signed-out visitor never gets the page shell first.
+export function getSessionStateFromRequest(request: {
+  cookies: {get(name: string): {value: string} | undefined};
+}): SessionState {
+  const raw = request.cookies.get(SESSION_COOKIE)?.value;
+  const value = raw ? openJson(raw, {secretName: SECRET_NAME, purpose: SESSION_COOKIE}) : null;
+
+  if (!isSession(value)) {
+    return {status: "signed_out"};
+  }
+
+  return value.expiresAt - Date.now() > EXPIRY_MARGIN_MS
+    ? {status: "active", accessToken: value.accessToken}
+    : {status: "expired"};
+}
+
 // Read-only, so Server Components can use it. Renewing a session needs to set a cookie, which
 // only a Route Handler or Server Action may do; callers send "expired" through /api/auth/refresh.
 export async function getSessionState(): Promise<SessionState> {

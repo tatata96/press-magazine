@@ -7,6 +7,8 @@ import styles from "./header.module.scss";
 type NavigationItem = {
   label: string;
   href: string;
+  /** Set to false for pages that may redirect (e.g. to sign-in), so hovering never runs that. */
+  prefetch?: false;
 };
 
 type NavigationProps = {
@@ -26,6 +28,7 @@ export default function Navigation({ items, labels }: NavigationProps) {
     <li key={item.href}>
       <Link
         href={item.href}
+        prefetch={item.prefetch}
         className={styles.link}
         onClick={() => setIsOpen(false)}
       >

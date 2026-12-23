@@ -35,6 +35,9 @@ export default async function NewsletterPage() {
         </div>
         <NewsletterForm countries={getCountryOptions(locale)} />
       </section>
+      <p className={`type-mono ${styles.credit}`}>
+        {t("photoCredit.label")} {t("photoCredit.name")}
+      </p>
     </main>
   );
 }

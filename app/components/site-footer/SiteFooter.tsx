@@ -38,7 +38,10 @@ export default async function SiteFooter() {
             ),
           })}
         </p>
-        <p className={`${styles.upper} type-mono`}>{t("tagline")}</p>
+        {/* The tagline is English in every locale. lang="en" keeps uppercase from turning "Fashion" into "FASHİON" on Turkish pages. */}
+        <p lang="en" className={`${styles.upper} type-mono`}>
+          {t("tagline")}
+        </p>
         <p className="type-mono">
           <a href={`mailto:${inquiryEmail}`} className={styles.link}>
             {inquiryEmail}

@@ -39,6 +39,9 @@
   @media (prefers-reduced-motion: no-preference) {
     position: sticky;
     top: var(--header-height);
+    // The photos rise under the closed line, and stay clickable.
+    z-index: 1;
+    pointer-events: none;
   }
 }
 
@@ -49,7 +52,7 @@
 // Starts about two thirds of the way down the wordmark.
 .cover {
   // Fits short phone screens, so all of the cover can be seen closing.
-  --cover-max-inline: min(66vw, 36svh);
+  --cover-max-inline: min(79.2vw, 43.2svh);
 
   @media (max-width: 767px) {
     --cover-max-inline: min(79.2vw, 43.2svh);
@@ -68,6 +71,10 @@
   clip-path: inset(-24px -24px calc(var(--closed) * 100%));
 }
 
+.cover[data-shut] .window {
+  visibility: hidden;
+}
+
 // The rising edge, so the box stays a box as it closes.
 .cover::after {
   position: absolute;
@@ -77,6 +84,8 @@
   left: -1px;
   height: 2px;
   background: var(--foreground);
+  // Narrows towards the middle once the cover has closed.
+  scale: var(--line, 1) 1;
   content: "";
 }
 
@@ -84,7 +93,7 @@
 // whole cover can be seen.
 .coverImage {
   display: block;
-  width: min(var(--cover-max-inline), 480px);
+  width: min(var(--cover-max-inline), 576px);
   height: auto;
   // The outline the closing edge sits on.
   outline: 1px solid var(--foreground);

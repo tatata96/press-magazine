@@ -3,7 +3,6 @@
 import {useRef, useState, useTransition} from "react";
 import type {FormEvent} from "react";
 import {useLocale, useTranslations} from "next-intl";
-import BirthYearField from "@/app/components/birth-year-field/BirthYearField";
 import Button from "@/app/components/button/Button";
 import PhoneField from "@/app/components/phone-field/PhoneField";
 import TextField from "@/app/components/text-field/TextField";
@@ -12,6 +11,7 @@ import {useRouter} from "../../../i18n/navigation";
 import {redirectForAuthError} from "../cart/auth-redirect";
 import type {FormErrors} from "../buyer-details/buyer-details";
 import {isValidPhone, normalizePhone} from "../buyer-details/checkout-selection";
+import ProfileBirthYear from "./ProfileBirthYear";
 import {saveBirthYear, savePhone, updateName} from "./actions";
 import styles from "./account.module.scss";
 
@@ -20,7 +20,8 @@ type ProfileFormProps = {
   lastName: string;
   phone: string;
   email: string;
-  birthYear: string;
+  /** Resolves to the stored year, or "" when none or when it could not be read. */
+  birthYear: Promise<string>;
 };
 
 // The details are always editable in place: no separate "edit" step. Email is the sign-in
@@ -59,7 +60,10 @@ export default function ProfileForm({firstName, lastName, phone, email, birthYea
 
     // Optional; an empty value leaves the stored one as it is, like the phone.
     const nextBirthYear = String(formData.get("birthYear") ?? "").trim();
-    const savesBirthYear = nextBirthYear !== "" && nextBirthYear !== birthYear;
+    // The field is disabled (and so not submitted) until the stored year has loaded; its
+    // default value is what Shopify holds.
+    const storedBirthYear = birthYearRef.current?.defaultValue ?? "";
+    const savesBirthYear = nextBirthYear !== "" && nextBirthYear !== storedBirthYear;
 
     setErrors({});
     setOutcome(null);
@@ -114,7 +118,7 @@ export default function ProfileForm({firstName, lastName, phone, email, birthYea
   return (
     // Keyed by the saved values so the fields show what Shopify now holds after a save.
     <form
-      key={`${firstName}|${lastName}|${phone}|${birthYear}`}
+      key={`${firstName}|${lastName}|${phone}`}
       className={styles.form}
       onSubmit={handleSubmit}
       noValidate
@@ -151,10 +155,10 @@ export default function ProfileForm({firstName, lastName, phone, email, birthYea
         defaultValue={phone}
         error={errorText("phone")}
       />
-      <BirthYearField
+      <ProfileBirthYear
         ref={birthYearRef}
+        birthYear={birthYear}
         label={t("birthYear")}
-        defaultValue={birthYear}
         error={errorText("birthYear")}
       />
       <div className={styles.formActions}>

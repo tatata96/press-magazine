@@ -2,6 +2,7 @@ import "server-only";
 
 import {createRemoteJWKSet} from "jose";
 import type {JWTVerifyGetKey} from "jose";
+import {fetchWithTimeout} from "@/lib/http/fetch-with-timeout";
 import {readStoreDomain} from "@/lib/shopify/admin-client";
 import {getCallbackUrl, readClientCredentials} from "./config";
 import {IdTokenError, readSubject, selectSigningAlgorithms, verifyIdToken} from "./id-token";
@@ -25,7 +26,7 @@ const ENDPOINT_CACHE_MS = 5 * 60 * 1000;
 let cachedEndpoints: {endpoints: Endpoints; fetchedAt: number} | null = null;
 
 async function fetchJson(url: string): Promise<Record<string, unknown>> {
-  const response = await fetch(url, {cache: "no-store"});
+  const response = await fetchWithTimeout(url, {cache: "no-store"});
 
   if (!response.ok) {
     throw new CustomerAccountError(`Discovery request failed (HTTP ${response.status}).`);
@@ -113,7 +114,7 @@ export async function buildAuthorizationUrl(params: {
 async function requestTokens(params: Record<string, string>): Promise<Record<string, unknown>> {
   const {clientId, clientSecret} = readClientCredentials();
   const {tokenEndpoint} = await discoverEndpoints();
-  const response = await fetch(tokenEndpoint, {
+  const response = await fetchWithTimeout(tokenEndpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",

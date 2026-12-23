@@ -1,8 +1,10 @@
 import {Suspense} from "react";
 import {getLocale, getTranslations} from "next-intl/server";
 import LoadingScreen from "@/app/components/loading-screen/LoadingScreen";
+import {RequestTimeoutError} from "@/lib/http/fetch-with-timeout";
 import {getCustomer} from "@/lib/customer-account/customer";
 import {loadAsCustomer} from "@/lib/customer-account/guard";
+import {ShopifyError} from "@/lib/shopify/admin-client";
 import {getCustomerBirthYear} from "@/lib/shopify/admin-customer";
 import ProfileForm from "./ProfileForm";
 import styles from "./account.module.scss";
@@ -16,8 +18,18 @@ async function ProfileContent() {
     return <p role="alert" className={styles.message}>{t("loadError")}</p>;
   }
 
-  // Optional extra: a failed read must not block the profile, so the field just shows empty.
-  const birthYear = await getCustomerBirthYear(customer.id).catch(() => "");
+  // Optional extra, so the form does not wait for it: the field fills in when the read finishes.
+  // A failed or slow read leaves it empty rather than blocking the profile.
+  const birthYear = getCustomerBirthYear(customer.id).catch((error: unknown) => {
+    console.error(
+      "Could not load the birth year:",
+      error instanceof ShopifyError || error instanceof RequestTimeoutError
+        ? error.message
+        : "unexpected error",
+    );
+
+    return "";
+  });
 
   return (
     <div className={styles.section}>

@@ -18,12 +18,12 @@
   "HomeStage": {
     "issue": "Sayı 01",
     "about": "İstanbul'da hazırlanan,\nSeptember'dan bir dergi.",
-    "newsletter": "Ücretsiz bültene katılın."
+    "newsletter": "Bülten"
   },
   "LandingMap": {
     "shopButton": "Mağaza",
     "headline": [
-      "Doğu ile Batı arasında;",
+      "Doğu ile Batı,",
       "geçmiş ile gelecek,",
       "yerel ile küresel,",
       "ışık ile gölge arasında."
@@ -38,7 +38,7 @@
     }
   },
   "HomePage": {
-    "releaseNote": "1. Sayı — Aralık 2026’da",
+    "releaseNote": "Sayı 01\nGeçmiş / Gelecek",
     "coverPlaceholder": "Kapak yakında"
   },
   "SiteFooter": {
@@ -46,7 +46,12 @@
     "location": "İstanbul / Dünya",
     "privacy": "gizlilik",
     "shippingAndReturns": "teslimat ve iade",
-    "address": ["September", "Bade Sokak No. 1 Etiler, Beşiktaş", "İstanbul", "Türkiye"],
+    "address": [
+      "September",
+      "Bade Sokak No. 1 Etiler, Beşiktaş",
+      "İstanbul",
+      "Türkiye"
+    ],
     "tagline": "Culture, Art, Fashion",
     "sectionAbout": "Hakkında",
     "sectionTeam": "Ekip",
@@ -63,58 +68,56 @@
   "AboutPage": {
     "title": "Hakkında",
     "hero": {
-      "tagline": ["September'dan", "bir dergi"],
+      "tagline": ["September’dan", "bir dergi"],
       "issue": "Sayı 01",
-      "description": "İstanbul merkezli September Company'den bir yeryüzü kültürü yayını. İlk sayının çerçevesini keşfedin."
+      "description": "İstanbul merkezli September Company’den bir yeryüzü kültürü yayını. İlk sayının çerçevesini keşfedin."
     },
     "what": {
       "heading": "Ne?",
-      "body": "<b>Press</b>, İstanbul merkezli küresel bir kültür platformu olma, bir yeryüzü kültürü yayını olma hedefiyle kuruldu. Doğu ile Batı arasında; geçmiş ile gelecek, yerel ile küresel, ışık ile gölge arasında. Zamanın ruhu olmayı amaçlayan, gelenekselden radikale geçişin anlarına ve ayrıntılarına ayna tutan bir dergi."
+      "body": "<b>PRESS</b>, İstanbul merkezli küresel bir kültür platformu ve bir yeryüzü kültürü yayını olma hedefiyle kuruldu. Doğu ile Batı, geçmiş ile gelecek, yerel ile küresel, ışık ile gölge arasında dolaşan dergi, gelenekselden radikale geçişin anlarına ve ayrıntılarına bakarak zamanın ruhunu yakalamayı amaçlıyor."
     },
     "where": {
       "heading": "Nerede?",
       "paragraphs": [
-        "Fiziksel olarak İstanbul'da ve nerede olursak orada. İçerik olarak ise dünyanın dört bir yanında…",
-        "Dijital platformların ötesinde İstanbul, Paris, Milano, Londra, Berlin ve New York'ta basılı olarak da bulunabilir."
+        "İstanbul’da hazırlanıyor, dünyanın dört bir yanına bakıyor. Dijitalde ve İstanbul, Paris, Milano, Londra, Berlin ve New York’ta basılı olarak okurla buluşuyor."
       ]
     },
     "when": {
       "heading": "Ne zaman?",
-      "body": "İlk sayı Kasım 2026'da geliyor. Yılda iki kez raflarda. Özenle hazırlanmış seçkileri haftalık bültenlerle abonelere ulaşacak, günlük içerikler ise Instagram'da yayımlanacak."
+      "body": "PRESS yılda iki kez yayımlanıyor. Seçkilerimiz haftalık bültenle abonelere ulaşıyor. Günlük içeriklerimizi Instagram’da paylaşıyoruz."
     },
     "how": {
       "heading": "Nasıl?",
-      "lead": "Olması gerektiği gibi; zahmetsiz, doğal, entelektüel.",
-      "body": "Bir kültürel hafıza oluşturmak için moda, sanat, spor, müzik, sinema, edebiyat ve mimari gibi alanlarda yerel ile küreseli bir araya getiren, estetik kaygıları önceleyen ve kendini sanatsal bir nesne olarak şekillendiren bir yapı planladık. Bu anlamda Press, bir karakter inşasıdır, bir düşünme biçimidir.",
+      "lead": "Zahmetsiz, doğal, entelektüel.",
+      "body": "Moda, sanat, spor, müzik, sinema, edebiyat ve mimaride yerel ile küreseli buluşturarak bir kültürel hafıza oluşturmak istiyoruz. PRESS’i hem bir düşünme biçimi hem de başlı başına bir tasarım nesnesi olarak görüyoruz.",
       "notes": [
-        "Akdeniz'in ışığını, İstanbul'un katmanlı zekâsını ve çağdaş dünyanın estetik dilini aynı sayfaya taşıyoruz.",
-        "Press, trendleri yalnızca kaydetmek yerine yorumlayan bir yayın. Popüler kültürü dışarıda bırakmadan, ona teslim olmadan anlamaya çalışır ve gelecek için notlar bırakır.",
-        "Sanatı steril hale gelmeden merkezine yerleştirir. Entelektüeldir; ama ne ulaşılmaz ne de sıkıcıdır.",
-        "Reklam verenler için estetik bir ekosistemdir.",
-        "Aynı zamanda yaratıcılar için steril bir platformdur. Çünkü bu alan özgürdür. Üretim için bir zemin; fotoğrafçılar, stilistler, yazarlar ve sanatçılar için yeni bir penceredir. Risk alan, yeni bir dil kuran, referanslar yaratan ve benzer düşünen insanlarla aynı sayfada buluşan bir mecra olmak istiyoruz.",
-        "Okurlar için: Bu dergi bir rehber değil, bir yoldaştır. Ne giyeceğinizi söylemez; nasıl düşüneceğinize karar vermenize yardım eder."
+        "Akdeniz’in ışığını, İstanbul’un katmanlı zekâsını ve çağdaş dünyanın estetik dilini aynı sayfaya taşıyoruz.",
+        "Trendleri yorumluyor, popüler kültürün bugün bize ne söylediğini anlamaya çalışıyor ve gelecek için notlar bırakıyoruz.",
+        "Sanatı yayının merkezine alıyor, entelektüel merakı açık ve canlı bir dille paylaşıyoruz.",
+        "PRESS, reklamverenler için estetik bir buluşma alanı. Fotoğrafçılara, stilistlere, yazarlara ve sanatçılara özgürce üretmeleri için alan açıyor. Risk alan, yeni bir dil kuran ve kendi referanslarını yaratan insanlarla aynı sayfada buluşmak istiyoruz.",
+        "Okur için bir yol arkadaşı olmayı, ona kendi sorularını sorabileceği bir alan açmayı önemsiyoruz."
       ]
     },
     "why": {
       "heading": "Neden?",
       "lead": "Neden olmasın?",
-      "body": "Daha nitelikli bir yaşam için ihtiyaç duyduğumuz nitelikli alanlar sunmak ve ilham veren hikâyeleri, onları yaratanlar için de okuyanlar için de daha görünür ve kalıcı kılmak."
+      "body": "Kültürel üretime alan açmak ve ilham veren hikâyeleri hem onları yaratanlar hem de okuyanlar için daha görünür ve kalıcı kılmak istiyoruz."
     },
     "who": {
       "heading": "Kim?",
       "paragraphs": [
-        "Türkiye'de yayıncılık sektörünün her kademesinde 25 yıldır çalışmış, yayınlar üretmiş, içerik geliştirmiş ve bu mesleği sevmiş insanlarız.",
-        "September Company çatısı altında yürüttüğümüz moda ve imaj ajansı faaliyetlerini Press ile taçlandırıyoruz."
+        "Yirmi beş yıldır Türkiye’de yayıncılığın farklı kademelerinde çalışıyor, yayınlar hazırlıyor ve içerik üretiyoruz. Mesleğimizi seviyoruz.",
+        "PRESS, September Company çatısı altında moda ve imaj alanında yürüttüğümüz çalışmaların yayıncılıktaki karşılığı."
       ],
-      "followLabel": "Press'i takip et:",
-      "teamLabel": "Ekip",
+      "followLabel": "PRESS’i takip edin",
       "roles": {
-        "ensarAltun": "Kurucu, Kreatif Direktör",
-        "silaGuven": "İçerik & Yayın Direktörü",
-        "utkuPalamutcu": "Genel Koordinatör, Moda Direktörü",
+        "ensarAltun": "Kurucu ve Kreatif Direktör",
+        "silaGuven": "İçerik ve Yayın Direktörü",
+        "utkuPalamutcu": "Genel Koordinatör ve Moda Direktörü",
         "dogukanKarapinar": "Tasarım Direktörü",
-        "elifSelinUnuvar": "Marka & Projeler Direktörü"
-      }
+        "elifSelinUnuvar": "Marka ve Projeler Direktörü"
+      },
+      "teamLabel": "Ekip"
     }
   },
   "SubscribePage": {
@@ -127,8 +130,8 @@
     "metaTitle": "Mağaza",
     "metaDescription": "Press'e basılı olarak abone ol. Her satın alma tek bir sayı içindir; ödeme tek seferliktir ve otomatik olarak yenilenmez.",
     "sectionLabel": "Sayı",
-    "coverAlt": "Press N° 31 sayısının kapağı",
-    "coverPlaceholder": "Kapak — Sayı N° 31",
+    "coverAlt": "PRESS Sayı 01 kapağı",
+    "coverPlaceholder": "Kapak — Sayı 01",
     "priceNote": "Tek seferlik ödeme",
     "specs": {
       "pages": {
@@ -137,23 +140,21 @@
       },
       "languages": {
         "label": "Diller",
-        "value": "Türkçe / English"
+        "value": "Türkçe / İngilizce"
       }
     },
     "plans": {
       "digital": {
         "name": "Dijital – 1 Sayı",
-        "title": "Dijital Edisyon,",
-        "titleAccent": "tek sayı.",
-        "note": "Dijital PDF sayı ve e-posta bülteni dahildir. Otomatik yenileme yoktur."
+        "note": "PRESS Sayı 01’i satın aldığında haftalık e-posta bültenimize de kaydolursun. Ödeme tek seferliktir. Kargo ücreti fiyata dahil değildir."
       },
       "print": {
         "name": "Basılı Edisyon – 1 Sayı",
-        "title": "Basılı Edisyon,",
-        "titleAccent": "tek sayı.",
-        "note": "Basılı sayı ve e-posta bülteni dahildir. Otomatik yenileme yoktur.\nKargo ücreti dahil değildir."
+        "note": "PRESS Sayı 01’i satın aldığında haftalık e-posta bültenimize de kaydolursun. Ödeme tek seferliktir. Kargo ücreti fiyata dahil değildir."
       }
-    }
+    },
+    "title": "PRESS",
+    "titleAccent": "Sayı 01"
   },
   "CheckoutPage": {
     "metaTitle": "Siparişini gözden geçir",
@@ -188,17 +189,18 @@
     "needsDetails": "Lütfen önce bilgilerini tamamla.",
     "checkoutUnavailable": "Ödeme henüz kullanılamıyor.",
     "paymentMethods": "Kabul edilen ödeme yöntemleri",
-    "signInHeading": "Ödeme için giriş yap",
-    "signInBody": "Hesap olmadan göz atabilir ve sepetini doldurabilirsin. Ödeme için e-postanla giriş yap: sana tek kullanımlık bir kod göndeririz, hatırlaman gereken bir şifre yok.",
-    "signIn": "Giriş yap"
+    "signInHeading": "Ödemeye devam et",
+    "signInBody": "E-posta adresine göndereceğimiz tek kullanımlık kodla giriş yapabilirsin. Şifre gerekmez.",
+    "signIn": "E-postayla giriş yap"
   },
   "NewsletterPage": {
-    "heading": "Mektup",
-    "lead": "Sayılar arasında haberdar kal.",
-    "body": "Özenle seçilmiş içerikler, haftalık bültenimizle gelen kutunda.",
+    "heading": "Bülten",
+    "lead": "PRESS’ten haftalık seçkiler e-posta kutunda.",
+    "body": "PRESS’ten haftalık seçkiler e-posta kutunda.",
+    "photoCredit": { "label": "Photography", "name": "JOHAN SANDBERG" },
     "signupTitle": "Bültenimize kaydol",
     "metaTitle": "Bülten",
-    "metaDescription": "Özenle seçilmiş içerikler, haftalık bültenimizle gelen kutunda."
+    "metaDescription": "PRESS’ten haftalık seçkiler e-posta kutunda."
   },
   "NewsletterForm": {
     "emailLabel": "E-posta",
@@ -209,7 +211,7 @@
     "countryLabel": "Ülke",
     "countryPlaceholder": "Seç",
     "countryInvalid": "Geçerli bir ülke gir.",
-    "submit": "Kaydol",
+    "submit": "Bültene kaydol",
     "nameLabel": "Ad",
     "surnameLabel": "Soyad",
     "consentNotice": "Kaydolarak haftalık Press bültenini e-posta ile almayı kabul etmiş olursun.",

@@ -1,5 +1,6 @@
 import "server-only";
 
+import {fetchWithTimeout} from "@/lib/http/fetch-with-timeout";
 import {discoverEndpoints} from "./oauth";
 import {CustomerAccountError, CustomerSessionExpiredError} from "./types";
 
@@ -17,7 +18,7 @@ export async function requestCustomerAccount<Data>(
   variables?: Record<string, unknown>,
 ): Promise<Data> {
   const {graphqlApi} = await discoverEndpoints();
-  const response = await fetch(graphqlApi, {
+  const response = await fetchWithTimeout(graphqlApi, {
     method: "POST",
     headers: {"Content-Type": "application/json", Authorization: accessToken},
     body: JSON.stringify({query, variables}),

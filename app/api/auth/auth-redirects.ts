@@ -4,6 +4,7 @@ import {NextResponse} from "next/server";
 import {hasLocale} from "next-intl";
 import {routing} from "@/i18n/routing";
 import {getOrigin} from "@/lib/customer-account/config";
+import {RequestTimeoutError} from "@/lib/http/fetch-with-timeout";
 import {SealConfigError} from "@/lib/cookies/seal";
 import {CustomerAccountError} from "@/lib/customer-account/types";
 
@@ -32,7 +33,9 @@ export function redirectToFailure(request: Request, locale: string): NextRespons
 // Only our own error types carry messages that are safe to log; anything else could hold
 // tokens or personal data.
 export function logAuthFailure(context: string, error: unknown): void {
-  const isSafe = error instanceof CustomerAccountError || error instanceof SealConfigError;
+  const isSafe = error instanceof CustomerAccountError ||
+    error instanceof SealConfigError ||
+    error instanceof RequestTimeoutError;
 
   console.error(`${context}:`, isSafe ? error.message : "unexpected error");
 }

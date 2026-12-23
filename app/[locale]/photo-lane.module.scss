@@ -93,6 +93,8 @@
   line-height: 1.1;
   text-align: center;
   text-transform: uppercase;
+  // The message holds a line break between the issue number and the theme.
+  white-space: pre-line;
   text-wrap: balance;
 
   @media (min-width: 768px) {
