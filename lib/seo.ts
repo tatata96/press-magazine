@@ -11,10 +11,9 @@ const OPEN_GRAPH_LOCALES: Record<string, string> = {
   tr: "tr_TR",
 };
 
-// Share image, 1200×630, served from public/. Left null until the artwork
-// exists so no tag points at a missing file. To enable it, add the file at
-// public/images/og-default.jpg and set this to "/images/og-default.jpg".
-const SHARE_IMAGE_PATH: string | null = null;
+// Share image, 1200×630, served from public/. The logo stays within the
+// central square, which some apps crop to for small previews.
+const SHARE_IMAGE_PATH = "/images/og-default.jpg";
 
 type PageMetadataInput = {
   title: string;
@@ -41,9 +40,9 @@ export async function getPageMetadata({
   const siteName = t("siteName");
   const shareTitle = absoluteTitle ? title : `${title} — ${siteName}`;
   const getLocalizedPath = (code: string) => `/${code}${path}`;
-  const shareImages = SHARE_IMAGE_PATH
-    ? [{ url: SHARE_IMAGE_PATH, width: 1200, height: 630, alt: siteName }]
-    : undefined;
+  const shareImages = [
+    { url: SHARE_IMAGE_PATH, width: 1200, height: 630, alt: siteName },
+  ];
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
@@ -73,7 +72,7 @@ export async function getPageMetadata({
       card: "summary_large_image",
       title: shareTitle,
       description,
-      images: shareImages?.map((image) => image.url),
+      images: shareImages.map((image) => image.url),
     },
   };
 }
