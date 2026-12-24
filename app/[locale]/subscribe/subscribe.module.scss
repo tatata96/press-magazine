@@ -64,6 +64,80 @@
   text-transform: uppercase;
 }
 
+.covers {
+  min-width: 0;
+  margin: 32px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.coversLegend {
+  margin: 0 auto 12px;
+  padding: 0;
+  text-transform: uppercase;
+}
+
+// Wraps and stays centred for any number of covers.
+.thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 8px;
+
+  // Phones: always three to a row.
+  @media (max-width: 767px) {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    gap: 16px;
+  }
+}
+
+.thumbnail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  // Starts a new row when thumbnails would drop below 56px, and grows into spare width.
+  flex: 1 1 56px;
+  max-width: 72px;
+  text-align: center;
+  cursor: pointer;
+
+  input:checked ~ .thumbnailImage {
+    outline: 1px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  input:checked ~ .thumbnailName {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  input:focus-visible ~ .thumbnailImage {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+}
+
+.thumbnailImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 210 / 297;
+  object-fit: cover;
+  background: #d9d9d9;
+}
+
+.thumbnailName {
+  overflow-wrap: anywhere;
+}
+
+// Still selectable, to look at the cover; the "Sold out" text carries the state.
+.soldOut .thumbnailImage {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
 // The section label sits level with the title's first line, against the right edge.
 .titleRow {
   display: flex;
@@ -185,6 +259,11 @@
     margin: 0;
     text-align: right;
   }
+}
+
+.showcase .coversLegend,
+.showcase .thumbnail {
+  font-size: 12px;
 }
 
 // Smaller than the shared mono size; nested to outrank .type-mono.

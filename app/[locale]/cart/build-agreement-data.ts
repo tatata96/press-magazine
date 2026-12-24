@@ -85,7 +85,7 @@ export async function buildAgreementData(
       const productType = line.planId ? PRODUCT_TYPE_BY_PLAN[line.planId] : null;
 
       return {
-        name: line.title,
+        name: line.variantTitle ? `${line.title} — ${line.variantTitle}` : line.title,
         type: productType
           ? t(productType === "digital" ? "productTypeDigital" : "productTypePrint")
           : undecided,

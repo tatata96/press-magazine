@@ -131,6 +131,9 @@
     "metaDescription": "Press'e basılı olarak abone ol. Her satın alma tek bir sayı içindir; ödeme tek seferliktir ve otomatik olarak yenilenmez.",
     "sectionLabel": "Sayı",
     "coverAlt": "PRESS Sayı 01 kapağı",
+    "coverChoice": "Kapağını seç",
+    "soldOut": "Tükendi",
+    "coverAltNamed": "PRESS Sayı 01 kapağı: {cover}",
     "coverPlaceholder": "Kapak — Sayı 01",
     "priceNote": "Tek seferlik ödeme",
     "specs": {

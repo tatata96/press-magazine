@@ -22,6 +22,8 @@ export type AgreementSnapshot = {
   buyer: BuyerDetails;
   lines: {
     title: string;
+    variantId: string;
+    variantTitle: string | null;
     planId: PlanId | null;
     quantity: number;
     unitPrice: Money;
@@ -69,6 +71,8 @@ function buildSnapshot(
     buyer,
     lines: cart.lines.map((line) => ({
       title: line.productTitle,
+      variantId: line.variantId,
+      variantTitle: line.variantTitle,
       planId: line.planId,
       quantity: line.quantity,
       unitPrice: line.unitPrice,

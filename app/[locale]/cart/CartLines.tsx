@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {useState, useTransition} from "react";
 import LoadingScreen from "@/app/components/loading-screen/LoadingScreen";
 import type {Cart} from "@/lib/shopify/cart";
@@ -43,26 +44,48 @@ export default function CartLines({cart, locale, readOnly = false, copy}: CartLi
     <div aria-busy={isPending}>
       {isPending ? <LoadingScreen label={copy.updating} subtle /> : null}
       <ul className={styles.lines} aria-label={copy.itemsLabel}>
-        {cart.lines.map((line) => (
+        {cart.lines.map((line) => {
+          // Two covers share a product title, so controls name the cover too.
+          const lineName = line.variantTitle
+            ? `${line.productTitle}, ${line.variantTitle}`
+            : line.productTitle;
+
+          return (
           <li key={line.id} className={`${styles.line}${readOnly ? ` ${styles.lineReadOnly}` : ""}`}>
             <div className={styles.lineInfo}>
-              <p className={styles.lineTitle}>{line.productTitle}</p>
-              <p className={`type-mono ${styles.unitPrice}`}>
-                {formatMoney(line.unitPrice, locale)}
-                {readOnly ? ` × ${line.quantity}` : ""}
-              </p>
+              {line.imageUrl ? (
+                // Decorative: the cover is named next to it.
+                <Image
+                  src={line.imageUrl}
+                  alt=""
+                  width={112}
+                  height={158}
+                  sizes="56px"
+                  className={styles.lineImage}
+                />
+              ) : null}
+              <div className={styles.lineText}>
+                <p className={styles.lineTitle}>{line.productTitle}</p>
+                {line.variantTitle ? (
+                  <p className={`type-mono ${styles.unitPrice}`}>{line.variantTitle}</p>
+                ) : null}
+                <p className={`type-mono ${styles.unitPrice}`}>
+                  {formatMoney(line.unitPrice, locale)}
+                  {readOnly ? ` × ${line.quantity}` : ""}
+                </p>
+              </div>
             </div>
 
             {readOnly ? null : (
             <div
               role="group"
-              aria-label={`${copy.quantity}: ${line.productTitle}`}
+              aria-label={`${copy.quantity}: ${lineName}`}
               className={styles.quantity}
             >
               <button
                 type="button"
                 className={styles.stepper}
-                aria-label={`${copy.decrease}: ${line.productTitle}`}
+                aria-label={`${copy.decrease}: ${lineName}`}
                 disabled={isPending || line.quantity <= 1}
                 onClick={() =>
                   runAction(() => updateCartLine(line.id, line.quantity - 1))
@@ -76,7 +99,7 @@ export default function CartLines({cart, locale, readOnly = false, copy}: CartLi
               <button
                 type="button"
                 className={styles.stepper}
-                aria-label={`${copy.increase}: ${line.productTitle}`}
+                aria-label={`${copy.increase}: ${lineName}`}
                 disabled={isPending}
                 onClick={() =>
                   runAction(() => updateCartLine(line.id, line.quantity + 1))
@@ -100,12 +123,13 @@ export default function CartLines({cart, locale, readOnly = false, copy}: CartLi
             >
               {copy.remove}
               <span className={styles.visuallyHidden}>
-                : {line.productTitle}
+                : {lineName}
               </span>
             </button>
             )}
           </li>
-        ))}
+          );
+        })}
       </ul>
 
       <div className={styles.summary}>

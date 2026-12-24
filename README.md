@@ -74,6 +74,15 @@ public/            Static assets
 
 Not final yet, so no behaviour should be assumed: newsletter provider and consent copy, form fields, payment setup, PDF download limits, and archive access rules.
 
+## Cover variants
+
+The covers of an issue are variants of one product (`Press Print`, option `Cover`). Names, images, prices and stock come from Shopify; nothing about them is in the code.
+
+- The Shop page shows thumbnails when the product has more than one variant and selects the first one in stock.
+- `addToCart` only accepts an in-stock variant of a current, offered product.
+- Give every variant its own image: Shopify answers with the product's featured image for a variant without one, which would show another cover.
+- Limits: 100 variants per product. Beyond that the Shop page refuses to choose.
+
 ## Digital edition (temporarily withdrawn)
 
 Since 28 November 2026 the storefront sells the print edition only. Digital support (plan tag, product fetching, translations, digital-cart handling, `digitalAccess` / `digitalProtection` terms) is kept.

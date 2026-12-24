@@ -2,13 +2,17 @@ import "server-only";
 
 import {ShopifyError} from "./admin-client";
 import type {Money} from "./money";
-import {planIdFromTags, type PlanId} from "./plan-products";
+import {getVariantTitle, planIdFromTags, type PlanId} from "./plan-products";
 import {requestShopifyStorefrontGraphQL} from "./storefront-client";
 
 export type CartLine = {
   id: string;
   quantity: number;
   productTitle: string;
+  variantId: string;
+  /** The cover name; null for a product with a single default variant. */
+  variantTitle: string | null;
+  imageUrl: string | null;
   /** Which plan the product is, from its Shopify tags; null for anything else. */
   planId: PlanId | null;
   unitPrice: Money;
@@ -26,7 +30,12 @@ type CartLineNode = {
   id: string;
   quantity: number;
   cost: {amountPerQuantity: Money; totalAmount: Money};
-  merchandise: {product?: {title: string; tags: string[]}};
+  merchandise: {
+    id?: string;
+    title?: string;
+    image?: {url: string} | null;
+    product?: {title: string; tags: string[]};
+  };
 };
 
 type CartNode = {
@@ -38,7 +47,7 @@ type CartNode = {
 
 type UserError = {message: string; code?: string | null};
 
-// Shopify carts are small here (two products), so one page of lines is enough.
+// Shopify carts are small here (one line per cover), so one page of lines is enough.
 const CART_FIELDS = `
   fragment CartFields on Cart {
     id
@@ -65,6 +74,11 @@ const CART_FIELDS = `
         }
         merchandise {
           ... on ProductVariant {
+            id
+            title
+            image {
+              url
+            }
             product {
               title
               tags
@@ -85,6 +99,9 @@ function toCart(node: CartNode): Cart {
       id: line.id,
       quantity: line.quantity,
       productTitle: line.merchandise.product?.title ?? "",
+      variantId: line.merchandise.id ?? "",
+      variantTitle: getVariantTitle(line.merchandise.title),
+      imageUrl: line.merchandise.image?.url ?? null,
       planId: planIdFromTags(line.merchandise.product?.tags ?? []),
       unitPrice: line.cost.amountPerQuantity,
       totalPrice: line.cost.totalAmount,

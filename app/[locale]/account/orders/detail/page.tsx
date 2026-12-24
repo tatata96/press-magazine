@@ -1,4 +1,5 @@
 import {Suspense} from "react";
+import Image from "next/image";
 import {getLocale, getMessages, getTranslations} from "next-intl/server";
 import {Link} from "../../../../../i18n/navigation";
 import LoadingScreen from "@/app/components/loading-screen/LoadingScreen";
@@ -102,7 +103,24 @@ async function OrderContent({searchParams}: OrderPageProps) {
       <ul className={styles.lines}>
         {order.lines.map((line, index) => (
           <li key={`${line.title}-${index}`} className={styles.line}>
-            <span>{line.title}</span>
+            <span className={styles.lineProduct}>
+              {line.imageUrl ? (
+                <Image
+                  src={line.imageUrl}
+                  alt=""
+                  width={96}
+                  height={136}
+                  sizes="48px"
+                  className={styles.lineImage}
+                />
+              ) : null}
+              <span>
+                {line.title}
+                {line.variantTitle ? (
+                  <span className={`type-mono ${styles.lineVariant}`}>{line.variantTitle}</span>
+                ) : null}
+              </span>
+            </span>
             <span>{t("quantity")} {line.quantity}</span>
             <span>{formatMoney(line.total, locale)}</span>
           </li>

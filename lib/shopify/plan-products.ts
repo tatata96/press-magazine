@@ -13,12 +13,22 @@ export type PlanId = keyof typeof PLAN_TAGS;
 // it again (see README, "Digital edition").
 export const OFFERED_PLAN_IDS: readonly PlanId[] = ["print"];
 
-export type PlanProduct = {
+export type PlanVariant = {
   variantId: string;
+  /** What tells this variant apart (the cover name); null for a single default variant. */
+  title: string | null;
+  selectedOptions: {name: string; value: string}[];
   price: Money;
   availableForSale: boolean;
+  /** Shopify answers with the product's featured image when the variant has none of its own. */
+  imageUrl: string | null;
+};
+
+export type PlanProduct = {
   /** Product's featured image in Shopify; null until one is uploaded. */
   imageUrl: string | null;
+  /** At least one, in the order set in Shopify. */
+  variants: PlanVariant[];
 };
 
 export type PlanProductsResult =
@@ -29,7 +39,15 @@ export type PlanProductNode = {
   tags: string[];
   featuredImage: {url: string} | null;
   variants: {
-    nodes: {id: string; availableForSale: boolean; price: Money}[];
+    nodes: {
+      id: string;
+      title: string;
+      selectedOptions: {name: string; value: string}[];
+      availableForSale: boolean;
+      image: {url: string} | null;
+      price: Money;
+    }[];
+    pageInfo: {hasNextPage: boolean};
   };
 };
 
@@ -54,20 +72,53 @@ export function planIdFromTags(tags: string[]): PlanId | null {
   return matches.length === 1 ? matches[0] : null;
 }
 
-function toPlanProduct(node: PlanProductNode): PlanProduct | null {
-  // Both products have a single default variant, so the first one is purchased.
-  const variant = node.variants.nodes[0];
+// Shopify names the only variant of a product without options "Default Title".
+export function getVariantTitle(title: string | null | undefined): string | null {
+  return title && title !== "Default Title" ? title : null;
+}
 
-  if (!variant) {
+function toPlanProduct(node: PlanProductNode): PlanProduct | null {
+  if (node.variants.pageInfo.hasNextPage) {
+    throw new Error("A current product has more variants than one page can show.");
+  }
+
+  if (node.variants.nodes.length === 0) {
     return null;
   }
 
+  const imageUrl = node.featuredImage?.url ?? null;
+
   return {
-    variantId: variant.id,
-    price: variant.price,
-    availableForSale: variant.availableForSale,
-    imageUrl: node.featuredImage?.url ?? null,
+    imageUrl,
+    variants: node.variants.nodes.map((variant) => ({
+      variantId: variant.id,
+      title: getVariantTitle(variant.title),
+      selectedOptions: variant.selectedOptions,
+      price: variant.price,
+      availableForSale: variant.availableForSale,
+      imageUrl: variant.image?.url ?? imageUrl,
+    })),
   };
+}
+
+/** The variant selected before the buyer chooses: the first one in stock, else the first. */
+export function getDefaultVariant<Variant extends {availableForSale: boolean}>(
+  variants: Variant[],
+): Variant | undefined {
+  return variants.find((variant) => variant.availableForSale) ?? variants[0];
+}
+
+/** The variant behind an id, only if it belongs to an offered product and is in stock. */
+export function findPurchasableVariant(
+  products: Record<PlanId, PlanProduct | null>,
+  offeredPlanIds: readonly PlanId[],
+  variantId: string,
+): PlanVariant | null {
+  const variant = offeredPlanIds
+    .flatMap((planId) => products[planId]?.variants ?? [])
+    .find((candidate) => candidate.variantId === variantId);
+
+  return variant?.availableForSale ? variant : null;
 }
 
 // Picks the one current product per plan. Shopify's `tag:` search can lag behind Admin, so

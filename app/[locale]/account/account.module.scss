@@ -351,6 +351,25 @@
   border-bottom: var(--rule-width) solid var(--foreground);
 }
 
+.lineProduct {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lineImage {
+  flex: none;
+  width: 48px;
+  height: auto;
+  aspect-ratio: 210 / 297;
+  object-fit: cover;
+}
+
+.lineVariant {
+  display: block;
+}
+
 .totals {
   display: grid;
   grid-template-columns: auto auto;
