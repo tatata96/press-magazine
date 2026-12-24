@@ -58,6 +58,14 @@ export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps
   const cover =
     selected.covers.find((item) => item.variantId === chosenVariantId) ??
     getDefaultVariant(selected.covers);
+  // The cover whose picture has arrived. It stays on screen while the chosen one loads.
+  const [loadedVariantId, setLoadedVariantId] = useState(cover?.variantId);
+  const shownCover =
+    cover?.image
+      ? (selected.covers.find((item) => item.variantId === loadedVariantId && item.image) ?? cover)
+      : cover;
+  const pendingCover =
+    cover?.image && cover.variantId !== shownCover?.variantId ? cover : null;
   const router = useRouter();
   const [isAdding, startAdding] = useTransition();
   const [hasAddError, setHasAddError] = useState(false);
@@ -87,16 +95,35 @@ export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps
         <div className={styles.coverStage}>
           <CoverSheen share={0.6} followSeconds={0.8} tilt={6} sway={12}>
             <figure className={`${coverStyles.cover} ${styles.cover}`}>
-              {cover?.image ? (
-                <Image
-                  key={cover.variantId}
-                  src={cover.image}
-                  alt={cover.alt}
-                  width={960}
-                  height={1358}
-                  sizes="(min-width: 900px) 480px, 80vw"
-                  priority
-                />
+              {shownCover?.image ? (
+                <>
+                  {/* Keyed by variant, so the loaded picture is kept, not fetched again. */}
+                  <Image
+                    key={shownCover.variantId}
+                    src={shownCover.image}
+                    alt={shownCover.alt}
+                    width={960}
+                    height={1358}
+                    sizes="(min-width: 900px) 480px, 80vw"
+                    priority
+                  />
+                  {pendingCover?.image ? (
+                    <Image
+                      key={pendingCover.variantId}
+                      src={pendingCover.image}
+                      alt={pendingCover.alt}
+                      width={960}
+                      height={1358}
+                      sizes="(min-width: 900px) 480px, 80vw"
+                      // It may be off screen on phones, where a lazy image would never load.
+                      loading="eager"
+                      className={styles.pendingCover}
+                      onLoad={() => setLoadedVariantId(pendingCover.variantId)}
+                      // A failed picture still replaces the old one, which would be the wrong cover.
+                      onError={() => setLoadedVariantId(pendingCover.variantId)}
+                    />
+                  ) : null}
+                </>
               ) : (
                 <figcaption className={`type-mono ${styles.coverPlaceholder}`}>
                   {copy.coverPlaceholder}

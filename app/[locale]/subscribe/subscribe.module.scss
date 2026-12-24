@@ -54,6 +54,14 @@
   }
 }
 
+// The next cover while it loads: fetched, but not yet seen. Nested to outrank the shared
+// cover image rule.
+.cover .pendingCover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
 // Shown until the product has a featured image in Shopify.
 .coverPlaceholder {
   display: flex;
