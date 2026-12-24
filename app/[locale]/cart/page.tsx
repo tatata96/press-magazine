@@ -11,7 +11,7 @@ import {getLoginPath, getRefreshPath} from "@/lib/customer-account/links";
 import {CustomerSessionExpiredError} from "@/lib/customer-account/types";
 import {getCartWithCheckoutContext} from "@/lib/shopify/cart";
 import {formatMoney} from "@/lib/shopify/money";
-import {OFFERED_PLAN_IDS} from "@/lib/shopify/plan-products";
+import {getDefaultVariant, OFFERED_PLAN_IDS} from "@/lib/shopify/plan-products";
 import {getPlanProducts} from "@/lib/shopify/products";
 import {getSellingCountryCodes} from "@/lib/shopify/countries";
 import {readInvoiceDetails} from "@/lib/cookies/invoice-cookie";
@@ -75,6 +75,7 @@ async function CartContent() {
           <ul className={styles.plans}>
             {OFFERED_PLAN_IDS.map((id) => {
               const product = plansResult.products[id];
+              const variant = product ? getDefaultVariant(product.variants) : undefined;
 
               return (
                 <li key={id}>
@@ -92,9 +93,9 @@ async function CartContent() {
                       <span className={styles.planImage} aria-hidden="true" />
                     )}
                     <span className={styles.planName}>{plansT(`plans.${id}.name`)}</span>
-                    {product && (
+                    {variant && (
                       <span className={styles.planPrice}>
-                        {formatMoney(product.price, locale)}
+                        {formatMoney(variant.price, locale)}
                       </span>
                     )}
                   </Link>

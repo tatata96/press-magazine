@@ -29,11 +29,16 @@ export default async function SubscribePage() {
 
     return {
       id,
-      image: product?.imageUrl ?? null,
       name: t(`plans.${id}.name`),
-      price: product ? formatMoney(product.price, locale) : null,
-      variantId: product?.availableForSale ? product.variantId : null,
       note: t(`plans.${id}.note`),
+      covers: (product?.variants ?? []).map((variant) => ({
+        variantId: variant.variantId,
+        title: variant.title,
+        image: variant.imageUrl,
+        alt: variant.title ? t("coverAltNamed", {cover: variant.title}) : t("coverAlt"),
+        price: formatMoney(variant.price, locale),
+        availableForSale: variant.availableForSale,
+      })),
     };
   });
 
@@ -49,7 +54,8 @@ export default async function SubscribePage() {
         title: t("title"),
         titleAccent: t("titleAccent"),
         sectionLabel: t("sectionLabel"),
-        coverAlt: t("coverAlt"),
+        coverChoice: t("coverChoice"),
+        soldOut: t("soldOut"),
         coverPlaceholder: t("coverPlaceholder"),
         priceNote: t("priceNote"),
         planChoice: t("planChoice"),

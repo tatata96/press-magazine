@@ -1,6 +1,7 @@
 import "server-only";
 
 import type {Money} from "@/lib/shopify/money";
+import {getVariantTitle} from "@/lib/shopify/plan-products";
 import {requestCustomerAccount} from "./client";
 
 export type CustomerAddress = {
@@ -310,7 +311,14 @@ export type OrderAddress = {
 export type OrderDetail = OrderSummary & {
   subtotal: Money | null;
   shipping: Money | null;
-  lines: {title: string; quantity: number; total: Money}[];
+  lines: {
+    title: string;
+    /** The purchased cover; null for orders placed without one. */
+    variantTitle: string | null;
+    imageUrl: string | null;
+    quantity: number;
+    total: Money;
+  }[];
   shippingAddress: OrderAddress | null;
   billingAddress: OrderAddress | null;
   statusPageUrl: string | null;
@@ -395,7 +403,15 @@ export async function getOrder(accessToken: string, orderId: string): Promise<Or
           statusPageUrl: string | null;
           subtotal: Money | null;
           totalShipping: Money | null;
-          lineItems: {nodes: {title: string; quantity: number; totalPrice: Money | null}[]};
+          lineItems: {
+            nodes: {
+              title: string;
+              variantTitle: string | null;
+              image: {url: string} | null;
+              quantity: number;
+              totalPrice: Money | null;
+            }[];
+          };
           shippingAddress: OrderAddressNode | null;
           billingAddress: OrderAddressNode | null;
         })
@@ -417,6 +433,8 @@ export async function getOrder(accessToken: string, orderId: string): Promise<Or
           lineItems(first: 50) {
             nodes {
               title
+              variantTitle
+              image { url }
               quantity
               totalPrice { amount currencyCode }
             }
@@ -444,7 +462,15 @@ export async function getOrder(accessToken: string, orderId: string): Promise<Or
     shipping: order.totalShipping,
     lines: order.lineItems.nodes.flatMap((line) =>
       line.totalPrice
-        ? [{title: line.title, quantity: line.quantity, total: line.totalPrice}]
+        ? [
+            {
+              title: line.title,
+              variantTitle: getVariantTitle(line.variantTitle),
+              imageUrl: line.image?.url ?? null,
+              quantity: line.quantity,
+              total: line.totalPrice,
+            },
+          ]
         : [],
     ),
     shippingAddress: toOrderAddress(order.shippingAddress),

@@ -5,18 +5,27 @@ import {useState, useTransition} from "react";
 import Button from "@/app/components/button/Button";
 import CoverSheen from "@/app/components/cover/CoverSheen";
 import coverStyles from "@/app/components/cover/cover.module.scss";
+import {getDefaultVariant} from "@/lib/shopify/plan-products";
 import {useRouter} from "../../../i18n/navigation";
 import {addToCart} from "../cart/actions";
 import styles from "./subscribe.module.scss";
 
+/** One Shopify variant, formatted by the server. */
+export type Cover = {
+  variantId: string;
+  title: string | null;
+  image: string | null;
+  alt: string;
+  price: string;
+  availableForSale: boolean;
+};
+
 export type Plan = {
   id: string;
-  image: string | null;
   name: string;
-  price: string | null;
-  /** Shopify variant to add to the cart; null when unavailable or not loaded. */
-  variantId: string | null;
   note: string;
+  /** Empty when the product could not be loaded. */
+  covers: Cover[];
 };
 
 type SubscribePlansProps = {
@@ -26,7 +35,8 @@ type SubscribePlansProps = {
     title: string;
     titleAccent: string;
     sectionLabel: string;
-    coverAlt: string;
+    coverChoice: string;
+    soldOut: string;
     coverPlaceholder: string;
     priceNote: string;
     planChoice: string;
@@ -38,21 +48,34 @@ type SubscribePlansProps = {
   };
 };
 
-// Client component for the add-to-cart button and, when several plans are offered,
-// the plan choice. Everything else is static copy from the server.
+// Client component for the add-to-cart button, the cover choice and, when several plans are
+// offered, the plan choice. Everything else is static copy from the server.
 export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps) {
   const [selectedId, setSelectedId] = useState(plans[0].id);
   const selected = plans.find((plan) => plan.id === selectedId) ?? plans[0];
+  const [chosenVariantId, setChosenVariantId] = useState<string | null>(null);
+  // Until the buyer picks a cover (or after switching plans), the default one is shown.
+  const cover =
+    selected.covers.find((item) => item.variantId === chosenVariantId) ??
+    getDefaultVariant(selected.covers);
+  // The cover whose picture has arrived. It stays on screen while the chosen one loads.
+  const [loadedVariantId, setLoadedVariantId] = useState(cover?.variantId);
+  const shownCover =
+    cover?.image
+      ? (selected.covers.find((item) => item.variantId === loadedVariantId && item.image) ?? cover)
+      : cover;
+  const pendingCover =
+    cover?.image && cover.variantId !== shownCover?.variantId ? cover : null;
   const router = useRouter();
   const [isAdding, startAdding] = useTransition();
   const [hasAddError, setHasAddError] = useState(false);
 
   function handleAddToCart() {
-    if (!selected.variantId) {
+    if (!cover?.availableForSale) {
       return;
     }
 
-    const {variantId} = selected;
+    const {variantId} = cover;
 
     setHasAddError(false);
     startAdding(async () => {
@@ -70,18 +93,37 @@ export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps
     <main className={styles.main}>
       <div className={styles.showcase}>
         <div className={styles.coverStage}>
-          <CoverSheen share={0.6} followSeconds={0.8}>
+          <CoverSheen share={0.6} followSeconds={0.8} tilt={6} sway={12}>
             <figure className={`${coverStyles.cover} ${styles.cover}`}>
-              {selected.image ? (
-                <Image
-                  key={selected.id}
-                  src={selected.image}
-                  alt={copy.coverAlt}
-                  width={960}
-                  height={1358}
-                  sizes="(min-width: 900px) 480px, 80vw"
-                  priority
-                />
+              {shownCover?.image ? (
+                <>
+                  {/* Keyed by variant, so the loaded picture is kept, not fetched again. */}
+                  <Image
+                    key={shownCover.variantId}
+                    src={shownCover.image}
+                    alt={shownCover.alt}
+                    width={960}
+                    height={1358}
+                    sizes="(min-width: 900px) 480px, 80vw"
+                    priority
+                  />
+                  {pendingCover?.image ? (
+                    <Image
+                      key={pendingCover.variantId}
+                      src={pendingCover.image}
+                      alt={pendingCover.alt}
+                      width={960}
+                      height={1358}
+                      sizes="(min-width: 900px) 480px, 80vw"
+                      // It may be off screen on phones, where a lazy image would never load.
+                      loading="eager"
+                      className={styles.pendingCover}
+                      onLoad={() => setLoadedVariantId(pendingCover.variantId)}
+                      // A failed picture still replaces the old one, which would be the wrong cover.
+                      onError={() => setLoadedVariantId(pendingCover.variantId)}
+                    />
+                  ) : null}
+                </>
               ) : (
                 <figcaption className={`type-mono ${styles.coverPlaceholder}`}>
                   {copy.coverPlaceholder}
@@ -90,6 +132,48 @@ export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps
             </figure>
           </CoverSheen>
         </div>
+
+        {/* With a single variant there is nothing to choose between. */}
+        {selected.covers.length > 1 ? (
+          <fieldset className={styles.covers}>
+            <legend className={`type-mono ${styles.coversLegend}`}>{copy.coverChoice}</legend>
+            <div className={styles.thumbnails}>
+              {selected.covers.map((item) => (
+                <label
+                  key={item.variantId}
+                  className={`type-mono ${styles.thumbnail}${item.availableForSale ? "" : ` ${styles.soldOut}`}`}
+                >
+                  <input
+                    type="radio"
+                    name="cover"
+                    value={item.variantId}
+                    checked={item.variantId === cover?.variantId}
+                    onChange={() => {
+                      setChosenVariantId(item.variantId);
+                      setHasAddError(false);
+                    }}
+                    className={styles.visuallyHidden}
+                  />
+                  {item.image ? (
+                    // Decorative: the label's text names the cover.
+                    <Image
+                      src={item.image}
+                      alt=""
+                      width={144}
+                      height={204}
+                      sizes="72px"
+                      className={styles.thumbnailImage}
+                    />
+                  ) : (
+                    <span className={styles.thumbnailImage} aria-hidden="true" />
+                  )}
+                  <span className={styles.thumbnailName}>{item.title}</span>
+                  {item.availableForSale ? null : <span>{copy.soldOut}</span>}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
       </div>
 
       <section className={styles.details} aria-labelledby="subscribe-heading">
@@ -124,9 +208,9 @@ export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps
 
         <p className={styles.priceRow}>
           <span className={styles.price}>
-            {selected.price ?? copy.priceUnavailable}
+            {cover?.price ?? copy.priceUnavailable}
           </span>
-          {selected.price ? (
+          {cover ? (
             <span className={`type-mono ${styles.priceNote}`}>
               {copy.priceNote}
             </span>
@@ -138,10 +222,10 @@ export default function SubscribePlans({plans, specs, copy}: SubscribePlansProps
             className={styles.cta}
             loading={isAdding}
             loadingLabel={copy.adding}
-            disabled={!selected.variantId}
+            disabled={!cover?.availableForSale}
             onClick={handleAddToCart}
           >
-            {selected.variantId ? copy.cta : copy.unavailable}
+            {cover?.availableForSale ? copy.cta : copy.unavailable}
           </Button>
           {hasAddError ? (
             <p role="alert" className={styles.addError}>

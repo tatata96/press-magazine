@@ -16,6 +16,8 @@ import {
 } from "@/lib/shopify/cart";
 import {readCartId, writeCartId} from "@/lib/cookies/cart-cookie";
 import {readInvoiceDetails} from "@/lib/cookies/invoice-cookie";
+import {findPurchasableVariant, OFFERED_PLAN_IDS} from "@/lib/shopify/plan-products";
+import {getCurrentPlanProducts} from "@/lib/shopify/products";
 import {parseCheckoutSelection} from "../buyer-details/checkout-selection";
 import {buildInvoiceAttributes} from "../buyer-details/invoice-attributes";
 import {prepareCheckoutState, readCheckoutInputs} from "./checkout-state";
@@ -58,6 +60,17 @@ async function runCartAction(
 
 export async function addToCart(variantId: string): Promise<CartActionResult> {
   if (typeof variantId !== "string" || !VARIANT_ID_PATTERN.test(variantId)) {
+    return {ok: false, error: "invalid"};
+  }
+
+  // Only an in-stock variant of a product on offer right now may be added.
+  const offered = await getCurrentPlanProducts();
+
+  if (offered.status === "error") {
+    return {ok: false, error: "failed"};
+  }
+
+  if (!findPurchasableVariant(offered.products, OFFERED_PLAN_IDS, variantId)) {
     return {ok: false, error: "invalid"};
   }
 

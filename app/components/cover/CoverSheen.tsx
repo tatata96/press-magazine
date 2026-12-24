@@ -12,6 +12,10 @@ type CoverSheenProps = {
   share: number;
   // How long the cover and its light take to catch up with the cursor.
   followSeconds: number;
+  // How far the cover turns towards the cursor at the edge of the screen, in degrees.
+  tilt?: number;
+  // How far the cover slides left and right with the cursor, in px.
+  sway?: number;
 };
 
 // Moves a soft highlight across the cover, like light on coated paper, following the
@@ -22,6 +26,8 @@ export default function CoverSheen({
   children,
   share,
   followSeconds,
+  tilt = 0,
+  sway = 0,
 }: CoverSheenProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -40,10 +46,17 @@ export default function CoverSheen({
     }
 
     const follow = {duration: followSeconds, ease: "power3.out"};
+    const driftX = gsap.quickTo(element, "x", follow);
     const driftY = gsap.quickTo(element, "y", follow);
     const sheenX = gsap.quickTo(element, "--sheen-x", follow);
     const sheenY = gsap.quickTo(element, "--sheen-y", follow);
+    const shadowX = gsap.quickTo(element, "--shadow-x", follow);
     const shadowY = gsap.quickTo(element, "--shadow-y", follow);
+
+    // Perspective is what makes the turn read as depth rather than a squeeze.
+    gsap.set(element, {transformPerspective: 900});
+    const turnX = gsap.quickTo(element, "rotationX", follow);
+    const turnY = gsap.quickTo(element, "rotationY", follow);
 
     // x and y are the cursor's position across the viewport, from -1 to 1. The highlight
     // sits at the matching point of the cover (0-100%). Sideways and vertical movement both
@@ -51,10 +64,16 @@ export default function CoverSheen({
     const lean = (x: number, y: number) => {
       const drift = gsap.utils.clamp(-1, 1, x + y) * share * MAX_DRIFT_PX;
 
+      driftX(x * sway);
+      // Like the vertical drift, the shadow stays behind.
+      shadowX(-x * sway);
       driftY(drift);
       sheenX(50 + x * 50);
       sheenY(50 + y * 50);
       shadowY(-drift);
+      // The side under the cursor gives way, as if pressed.
+      turnX(-y * tilt);
+      turnY(x * tilt);
     };
     const onPointerMove = (event: PointerEvent) => {
       lean(
@@ -75,7 +94,7 @@ export default function CoverSheen({
       gsap.set(element, {clearProps: "all"});
       delete element.dataset.sheen;
     };
-  }, [share, followSeconds]);
+  }, [share, followSeconds, tilt, sway]);
 
   return (
     <div ref={ref} className={styles.sheen}>
