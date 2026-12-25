@@ -89,12 +89,27 @@
   content: "";
 }
 
+// The cover leads to the shop. The hero ignores the pointer so the photos can rise under
+// it, so the link takes it back; the closed part of the cover is clipped away with the window.
+.coverLink {
+  display: block;
+  pointer-events: auto;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
 // The magazine cover. The screen's height limits it so the
 // whole cover can be seen.
 .coverImage {
   display: block;
   width: min(var(--cover-max-inline), 576px);
   height: auto;
+  // Shopify's pictures are cropped to the same shape, whatever their own.
+  aspect-ratio: 1173 / 1600;
+  object-fit: cover;
   // The outline the closing edge sits on.
   outline: 1px solid var(--foreground);
 }

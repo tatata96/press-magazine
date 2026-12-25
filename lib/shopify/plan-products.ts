@@ -108,6 +108,13 @@ export function getDefaultVariant<Variant extends {availableForSale: boolean}>(
   return variants.find((variant) => variant.availableForSale) ?? variants[0];
 }
 
+/** The picture of the current print issue's default cover; null when there is none to show. */
+export function getPrintCoverImageUrl(result: PlanProductsResult): string | null {
+  const product = result.status === "ok" ? result.products.print : null;
+
+  return getDefaultVariant(product?.variants ?? [])?.imageUrl ?? null;
+}
+
 /** The variant behind an id, only if it belongs to an offered product and is in stock. */
 export function findPurchasableVariant(
   products: Record<PlanId, PlanProduct | null>,

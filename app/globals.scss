@@ -42,3 +42,8 @@ body {
 a {
   color: inherit;
 }
+
+// Selected text is highlighted in gray instead of the browser's blue.
+::selection {
+  background: #d4d4d4;
+}

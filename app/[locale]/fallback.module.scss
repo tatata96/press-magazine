@@ -1,0 +1,42 @@
+// The envelope, centred below the header, for error and not-found pages.
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: calc(100svh - 78px);
+  padding: 32px 16px;
+}
+
+.envelope {
+  display: block;
+  width: min(60vw, 360px);
+  height: auto;
+}
+
+.message {
+  margin: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  text-align: center;
+}
+
+.action {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-family-mono);
+  font-size: var(--type-label-size);
+  text-transform: uppercase;
+  text-underline-offset: 0.2em;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+}

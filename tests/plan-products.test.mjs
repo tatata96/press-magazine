@@ -3,6 +3,7 @@ import {describe, it} from "node:test";
 import {
   findPurchasableVariant,
   getDefaultVariant,
+  getPrintCoverImageUrl,
   loadPlanProducts,
   planIdFromTags,
   selectPlanProducts,
@@ -174,6 +175,22 @@ describe("cover variants", () => {
     const tooMany = product("p", ["current", "print"], {hasMoreVariants: true});
 
     assert.throws(() => selectPlanProducts(data([tooMany])));
+  });
+});
+
+describe("getPrintCoverImageUrl", () => {
+  it("returns the image of the print cover the Shop page shows by default", () => {
+    const result = selectPlanProducts(data([DIGITAL, COVERS]));
+
+    assert.equal(getPrintCoverImageUrl(result), "https://cdn.example/2.jpg");
+  });
+
+  it("returns null when Shopify fails, has no print product, or has no image", () => {
+    const bare = product("p", ["current", "print"], {image: false});
+
+    assert.equal(getPrintCoverImageUrl({status: "error"}), null);
+    assert.equal(getPrintCoverImageUrl(selectPlanProducts(data([DIGITAL]))), null);
+    assert.equal(getPrintCoverImageUrl(selectPlanProducts(data([bare]))), null);
   });
 });
 
