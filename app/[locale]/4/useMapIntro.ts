@@ -1,6 +1,6 @@
 import {useEffect, useLayoutEffect, useState} from "react";
 import type {RefObject} from "react";
-import {HOME_ARRIVAL} from "./intro-timeline";
+import {getPhraseDelay, HOME_ARRIVAL} from "./intro-timeline";
 import type {LineStyle} from "./intro-timeline";
 
 // Module state survives client-side navigation but not a reload, so each sequence of a
@@ -8,79 +8,122 @@ import type {LineStyle} from "./intro-timeline";
 const playedStyles = new Set<LineStyle>();
 
 export type MapIntro =
-  // Hidden until the reader scrolls to the map.
+  // A scroll-driven map before its script has measured the scroll.
   | {phase: "waiting"}
+  // `time` is the point on the timeline, in seconds, that the scroll has reached.
+  | {phase: "scrubbing"; time: number}
   // The phrases are appearing (by stylesheet alone) and the rest waits for this script.
   | {phase: "pending"}
   // `lead` is the point on the timeline, in seconds, at which the rest of the map joined.
   | {phase: "playing"; lead: number}
   | {phase: "done"};
 
-// Runs the first-load sequence of the map. A press or key skips to the finished map, so
-// nobody waits to use it. With reduced motion the map is finished from the start.
+// The share of the pinned scroll that builds the map; the rest holds it finished.
+const BUILD_SHARE = 0.85;
+
+// Runs the sequence of the map. On first load it plays by itself, and a press or key skips to
+// the finished map, so nobody waits to use it.
 //
-// A map further down a page waits until it is scrolled to, and plays again each time the
-// page is opened. Scrolling must not skip the sequence there, so only a click or the Tab key
-// does.
+// A scroll-driven map instead follows the scroll while its container holds it in place: the
+// element marked data-scroll-track is taller than its sticky first child, and that extra
+// height is the length of the sequence. Without it (reduced motion, very short screens) the
+// map is finished from the start.
 export function useMapIntro(
   mapRef: RefObject<HTMLElement | null>,
   style: LineStyle,
   length: number,
   // Plays the sequence even if it has been seen already.
   isReplay: boolean,
-  startsInView: boolean,
+  isScrollDriven: boolean,
 ): MapIntro {
   const [intro, setIntro] = useState<MapIntro>(() => {
     if (isReplay) {
       return {phase: "pending"};
     }
 
-    if (startsInView) {
+    if (isScrollDriven) {
       return {phase: "waiting"};
     }
 
     return {phase: playedStyles.has(style) ? "done" : "pending"};
   });
 
-  // Next keeps a page that was left in the document, state included. A map further down it
-  // is reset on the way out, so it is ready to play on return.
+  // Next keeps a page that was left in the document, state included. A scroll-driven map is
+  // reset on the way out, so it follows the scroll again on return.
   useLayoutEffect(() => {
-    if (!startsInView) {
+    if (!isScrollDriven) {
       return;
     }
 
     return () => setIntro({phase: "waiting"});
-  }, [startsInView]);
+  }, [isScrollDriven]);
 
   useEffect(() => {
     const map = mapRef.current;
+    const track = map?.closest("[data-scroll-track]");
+    const pinned = track?.firstElementChild;
 
-    if (intro.phase !== "waiting" || !map) {
+    if (!isScrollDriven || !map || !track || !pinned) {
       return;
     }
 
-    // Half of the map, or enough of it to fill half of a shorter screen.
-    const threshold = Math.min(0.5, window.innerHeight / 2 / map.offsetHeight);
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        // The tolerance allows for rounding in the reported ratio.
-        if (entry.intersectionRatio >= threshold - 0.01) {
-          setIntro({phase: "pending"});
-        }
-      },
-      {threshold},
-    );
-    // Focus reaching a link in the map means the reader is already using it.
-    const finish = () => setIntro({phase: "done"});
+    let frame = 0;
+    // Set once keyboard focus is in the map, which must then be fully visible.
+    let isFinished = false;
 
-    observer.observe(map);
-    map.addEventListener("focusin", finish);
+    const update = () => {
+      const bounds = track.getBoundingClientRect();
+      const distance = bounds.height - pinned.getBoundingClientRect().height;
+
+      if (isFinished || distance <= 0) {
+        setIntro({phase: "done"});
+
+        return;
+      }
+
+      const top = parseFloat(getComputedStyle(pinned).top) || 0;
+      const progress = (top - bounds.top) / (distance * BUILD_SHARE);
+      // The first phrase is there from the start, so the screen is never blank.
+      const time = Math.max(
+        getPhraseDelay(0),
+        Math.min(Math.max(progress, 0), 1) * length,
+      );
+
+      setIntro((current) =>
+        current.phase === "scrubbing" && current.time === time
+          ? current
+          : {phase: "scrubbing", time},
+      );
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    const handleFocus = (event: FocusEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.matches(":focus-visible")
+      ) {
+        isFinished = true;
+        schedule();
+      }
+    };
+    const resizeObserver = new ResizeObserver(schedule);
+
+    resizeObserver.observe(track);
+    window.addEventListener("scroll", schedule, {passive: true});
+    window.addEventListener("resize", schedule);
+    map.addEventListener("focusin", handleFocus);
+    schedule();
 
     return () => {
-      observer.disconnect();
-      map.removeEventListener("focusin", finish);
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      map.removeEventListener("focusin", handleFocus);
     };
-  }, [intro.phase, mapRef]);
+  }, [isScrollDriven, length, mapRef]);
 
   useEffect(() => {
     if (intro.phase !== "pending") {
@@ -98,9 +141,7 @@ export function useMapIntro(
       const phrase = mapRef.current?.querySelector("[data-phrase]");
       const elapsed = Number(phrase?.getAnimations()[0]?.currentTime ?? 0);
 
-      if (!startsInView) {
-        playedStyles.add(style);
-      }
+      playedStyles.add(style);
 
       setIntro({
         phase: "playing",
@@ -109,7 +150,7 @@ export function useMapIntro(
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [intro.phase, mapRef, startsInView, style]);
+  }, [intro.phase, mapRef, style]);
 
   useEffect(() => {
     if (intro.phase !== "playing") {
@@ -118,23 +159,16 @@ export function useMapIntro(
 
     const finish = () => setIntro({phase: "done"});
     const timer = setTimeout(finish, (length - intro.lead) * 1000);
-    // A touch that starts a scroll is a press, but never a click.
-    const pressEvent = startsInView ? "click" : "pointerdown";
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!startsInView || event.key === "Tab") {
-        finish();
-      }
-    };
 
-    window.addEventListener(pressEvent, finish, true);
-    window.addEventListener("keydown", handleKeyDown, true);
+    window.addEventListener("pointerdown", finish, true);
+    window.addEventListener("keydown", finish, true);
 
     return () => {
       clearTimeout(timer);
-      window.removeEventListener(pressEvent, finish, true);
-      window.removeEventListener("keydown", handleKeyDown, true);
+      window.removeEventListener("pointerdown", finish, true);
+      window.removeEventListener("keydown", finish, true);
     };
-  }, [intro, length, startsInView]);
+  }, [intro, length]);
 
   return intro;
 }

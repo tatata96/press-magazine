@@ -42,6 +42,10 @@ function useIntroTime(intro: MapIntro): number | null {
     };
   }, [lead]);
 
+  if (intro.phase === "scrubbing") {
+    return intro.time;
+  }
+
   return lead === null ? null : lead + elapsed;
 }
 
