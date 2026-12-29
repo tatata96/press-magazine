@@ -28,7 +28,12 @@ export default function MapHeadline({
         <span
           key={phrase}
           data-phrase
-          style={{animationDelay: `${getPhraseDelay(index)}s`}}
+          style={
+            {
+              animationDelay: `${getPhraseDelay(index)}s`,
+              "--arrival": getPhraseDelay(index),
+            } as CSSProperties
+          }
         >
           {phrase}{" "}
         </span>

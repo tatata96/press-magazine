@@ -509,6 +509,20 @@ a.frame:is(:hover, :focus-visible) .pageName {
     }
   }
 
+  // Each part shows once the scroll passes its arrival. Unlike hidden ones, transparent
+  // links can still take focus.
+  .map[data-intro="scrubbing"] {
+    .node > .pin,
+    .headline span {
+      opacity: clamp(0, (var(--time) - var(--arrival)) * 1000 + 1, 1);
+    }
+
+    // What hangs on a pin follows it a moment later.
+    .node > .pin ~ * {
+      opacity: clamp(0, (var(--time) - var(--arrival) - 0.1) * 1000 + 1, 1);
+    }
+  }
+
   .map[data-intro="pending"] {
     .lines,
     .node > * {

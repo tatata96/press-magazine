@@ -1,16 +1,40 @@
-// Edge to edge, one screen tall below the header.
-.section {
+.track {
   // The height of the site header, which the map leaves room for.
   --header-height: 52px;
-  display: flex;
-  flex-direction: column;
   // Cancels the page's side padding.
   margin: 0 -16px;
-  // Breathing room between the map and the rules above and below it.
-  padding: 12px 0;
   border-top: var(--rule-width) solid currentColor;
 
   @media (min-width: 768px) {
     --header-height: 64px;
+  }
+}
+
+// Edge to edge, one screen tall below the header.
+.section {
+  display: flex;
+  flex-direction: column;
+  // Breathing room between the map and the rules above and below it.
+  padding: 12px 0;
+}
+
+// Holds the map below the header while the extra height of the track scrolls past. Screens
+// too short to fit it, and readers who prefer reduced motion, get a finished map instead.
+@media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+  .track {
+    // The scroll distance that builds the map.
+    height: calc(100svh - var(--header-height) + 180svh);
+  }
+
+  .section {
+    position: sticky;
+    top: var(--header-height);
+    justify-content: center;
+    height: calc(100svh - var(--header-height));
+
+    // The map must fit the held screen, so its usual minimum height gives way.
+    > * {
+      min-height: 0;
+    }
   }
 }

@@ -54,8 +54,8 @@ type PhotoMapProps = {
   // How the lines come in on first load.
   lineStyle: LineStyle;
   isReplay?: boolean;
-  // Holds the first-load animation until the map is scrolled to.
-  startsInView?: boolean;
+  // Builds the map as the page scrolls, in place of playing by itself.
+  isScrollDriven?: boolean;
   // The share of the available width the map takes on wider screens; 1 is all of it.
   widthShare?: number;
   // The map's height on wider screens, as a multiple of one screen.
@@ -143,7 +143,7 @@ export default function PhotoMap({
   shopButtonLabel,
   lineStyle,
   isReplay = false,
-  startsInView = false,
+  isScrollDriven = false,
   widthShare = 1,
   heightShare = 1,
   currentPage,
@@ -160,10 +160,11 @@ export default function PhotoMap({
     lineStyle,
     Math.max(sequences.wide.length, sequences.tall.length),
     isReplay,
-    startsInView,
+    isScrollDriven,
   );
   const mapStyle: MapStyle = {
     "--lead": intro.phase === "playing" ? intro.lead : 0,
+    "--time": intro.phase === "scrubbing" ? intro.time : 0,
     "--width-share": widthShare,
     "--height-share": heightShare,
   };
