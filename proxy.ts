@@ -41,8 +41,9 @@ export default function proxy(request: NextRequest) {
 // account pages therefore skip the proxy; the page's own guard still protects the real request.
 export const config = {
   matcher: [
-    // Everything except Next.js internals, files with an extension, and account pages.
-    {source: "/((?!api|_next|(?:en|tr)/account(?:/|$)|.*\\..*).*)"},
+    // Everything except Next.js internals, files with an extension, account pages, and the
+    // standalone reader, which has no language prefix.
+    {source: "/((?!api|_next|reader(?:/|$)|(?:en|tr)/account(?:/|$)|.*\\..*).*)"},
     {
       source: "/:locale(en|tr)/account/:path*",
       missing: [
