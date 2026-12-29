@@ -155,44 +155,6 @@
   }
 }
 
-// Closing call to follow, centered under the whole section.
-.follow {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding-top: 48px;
-  text-align: center;
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line-height);
-  font-weight: var(--font-weight-bold);
-
-  @media (min-width: 900px) {
-    grid-column: 1 / -1;
-    padding-top: 96px;
-    font-size: clamp(18px, 1.6vw, 28px);
-  }
-
-  p {
-    margin: 0;
-  }
-}
-
-.followLink {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-
-  &:hover {
-    text-decoration-thickness: 2px;
-  }
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
-  }
-}
-
 // A spread nested inside another section: spans both of its columns.
 .nested {
   grid-column: 1 / -1;

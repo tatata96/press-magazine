@@ -5,7 +5,6 @@ import {getPageMetadata} from "@/lib/seo";
 import Logo from "@/app/components/logo/Logo";
 import AboutMap from "./AboutMap";
 import AboutStage from "./AboutStage";
-import {followLinks} from "@/lib/social-links";
 import Team from "@/app/components/team/Team";
 import styles from "./about.module.scss";
 
@@ -124,20 +123,6 @@ export default async function AboutPage() {
           </div>
         </div>
         <Team className={styles.team} />
-        <div className={styles.follow}>
-          <p>{t("who.followLabel")}</p>
-          {followLinks.map(({label, href}) => (
-            <a
-              key={label}
-              href={href}
-              className={styles.followLink}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {label}
-            </a>
-          ))}
-        </div>
       </section>
     </main>
   );
